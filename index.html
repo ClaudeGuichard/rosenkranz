@@ -136,23 +136,43 @@ button{touch-action:manipulation}
 
 <div lang="de" style="width: 100%; max-width: 480px; min-height: 100vh; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 28px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px)); position: relative">
 
-<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px">
+<header style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 48px">
+<sc-if value="{{menuRk}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{menuBack}}" aria-label="Zurück zur Startseite" style="height: 44px; padding: 0 14px 0 8px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">‹ Start</button>
+</sc-if>
+<sc-if value="{{notMenuRk}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 28px; font-weight: 600; letter-spacing: 0.02em">{{t.app}}</span>
+</sc-if>
+<sc-if value="{{showControls}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: center; gap: 8px">
 <div aria-label="Sprache der Gebete" style="display: flex; border: 1px solid {{c.ink}}; border-radius: 8px; overflow: hidden">
 <sc-for list="{{langs}}" as="o" hint-placeholder-count="2">
 <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="min-width: 46px; height: 44px; padding: 0 8px; border: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; background: {{o.bg}}; color: {{o.fg}}; cursor: pointer">{{o.label}}</button>
 </sc-for>
 </div>
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{openSettings}}" aria-label="Einstellungen" style="width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 1px solid {{c.ink}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; cursor: pointer">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
 </button>
+</sc-if>
 </div>
+</sc-if>
 </header>
 
+<sc-if value="{{showDate}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}}">{{dateLabel}}</span>
+</sc-if>
+<sc-if value="{{menuHome}}" hint-placeholder-val="{{ false }}">
+<figure style="margin: 0 0 6px; display: flex; flex-direction: column; gap: 6px">
+<img src="{{menuImg.src}}" alt="{{menuImg.alt}}" style="width: 100%; height: 260px; object-fit: contain; background: {{c.rule2}}; border-radius: 10px; display: block">
+<figcaption style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; line-height: 1.35; color: {{c.muted}}">{{menuImg.alt}}</figcaption>
+</figure>
+</sc-if>
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 22px; font-weight: 500; line-height: 1.25">{{litDayLabel}}</span>
+</sc-if>
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid {{c.rule}}; border-radius: 999px; background: {{c.card}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600">
 <span style="width: 10px; height: 10px; border-radius: 50%; background: {{seasonColor}}"></span>
@@ -161,7 +181,9 @@ button{touch-action:manipulation}
 <span style="font-style: italic; font-size: 16px; color: {{c.muted}}">{{seasonPlaceholder}}</span>
 </div>
 </section>
+</sc-if>
 
+<sc-if value="{{showRosary}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 10px">
 <div aria-label="Modus" style="display: flex; border: 1px solid {{c.ink}}; border-radius: 8px; overflow: hidden">
 <sc-for list="{{modes}}" as="o" hint-placeholder-count="2">
@@ -201,11 +223,19 @@ button{touch-action:manipulation}
 <sc-if value="{{isBeginner}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; padding-top: 14px; border-top: 1px solid {{c.rule2}}; font-size: 17px; line-height: 1.45; color: {{c.muted}}">{{t.decadeHelp}}</p>
 </sc-if>
-<button type="button" onClick="{{openPrayer}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer">{{t.start}}</button>
+<button type="button" onClick="{{openPrayer}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer">{{startLabel}}</button>
+<sc-if value="{{hasResume}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: -4px">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{c.muted}}; min-width: 0">Weiter bei: {{resumeWhere}}</span>
+<button type="button" onClick="{{restartPrayer}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Von vorn beginnen</button>
+</div>
+</sc-if>
 </section>
+</sc-if>
 
+<sc-if value="{{showSaint}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.muted}}">{{t.saintHeading}}</h2>
+<h2 style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.muted}}">{{saintHeading}}</h2>
 <div style="background: {{c.card}}; border: 1px solid {{c.rule}}; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; gap: 16px; align-items: flex-start">
 <div aria-hidden="true" style="flex: none; width: 56px; height: 56px; border-radius: 50%; border: 1px solid {{c.rule}}; background: {{c.paper}}; display: flex; align-items: center; justify-content: center; color: {{c.gold}}">
@@ -222,7 +252,49 @@ button{touch-action:manipulation}
 <button type="button" onClick="{{openCalendar}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid {{c.ink}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Heiligenkalender ansehen</button>
 </div>
 </section>
+</sc-if>
 
+<sc-if value="{{menuHome}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Hauptmenü" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{menu}}" as="n" hint-placeholder-count="4">
+<sc-if value="{{n.isLink}}" hint-placeholder-val="{{ false }}">
+<a href="{{n.href}}" style="width: 100%; min-height: 76px; box-sizing: border-box; padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-align: left; background: {{n.bg}}; border: 1px solid {{n.border}}; border-radius: 10px; color: {{n.fg}}; font-family: inherit; text-decoration: none; cursor: pointer">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{n.iconBg}}; color: {{n.iconFg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>
+</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 23px; font-weight: 500; line-height: 1.15">{{n.title}}</span>
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{n.sub}}">{{n.desc}}</span>
+</span>
+<span aria-hidden="true" style="flex: none; font-size: 24px; color: {{n.arrow}}">›</span>
+</a>
+</sc-if>
+<sc-if value="{{n.isButton}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{n.go}}" style="width: 100%; min-height: 76px; box-sizing: border-box; padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-align: left; background: {{n.bg}}; border: 1px solid {{n.border}}; border-radius: 10px; color: {{n.fg}}; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{n.iconBg}}; color: {{n.iconFg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>
+</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 23px; font-weight: 500; line-height: 1.15">{{n.title}}</span>
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{n.sub}}">{{n.desc}}</span>
+</span>
+<span aria-hidden="true" style="flex: none; font-size: 24px; color: {{n.arrow}}">›</span>
+</button>
+</sc-if>
+</sc-for>
+</nav>
+</sc-if>
+
+<sc-if value="{{canvasLegal}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-labelledby="kurz-impressum" style="position: fixed; z-index: 25; top: 0; right: 0; bottom: 0; left: 0; background: {{c.paper}}; overflow-y: auto; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<button type="button" onClick="{{closeCanvasLegal}}" style="align-self: flex-start; height: 44px; padding: 0 14px 0 8px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">‹ Zurück</button>
+<h2 id="kurz-impressum" style="margin: 0; font-size: 30px; font-weight: 600">Impressum und Datenschutz</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.45">David Pape<br>Eichkampstraße 142<br>14055 Berlin<br>E-Mail: guichardclaude@proton.me</p>
+<p style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: {{c.muted}}">Im Entwurf gekürzt. In der Web-App steht hier die vollständige Seite mit Datenschutzhinweisen.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{showRosary}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.muted}}">{{t.allHeading}}</h2>
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -239,6 +311,8 @@ button{touch-action:manipulation}
 </sc-for>
 </div>
 </section>
+</sc-if>
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
 <!-- zweisprachig:start -->
 <button type="button" onClick="{{openBilingual}}" style="width: 100%; text-align: left; cursor: pointer; font: inherit; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; box-sizing: border-box; padding: 12px 16px; background: {{c.card}}; border: 1px solid {{c.rule}}; border-radius: 10px; color: {{c.ink}}; text-decoration: none">
 <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
@@ -249,6 +323,7 @@ button{touch-action:manipulation}
 </button>
 <!-- zweisprachig:end -->
 <footer style="display: flex; justify-content: center; padding-top: 8px"><button type="button" onClick="{{openLegal}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{c.muted}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Impressum und Datenschutz</button></footer>
+</sc-if>
 
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; justify-content: center; box-sizing: border-box; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: {{c.paper}}">
@@ -350,7 +425,7 @@ button{touch-action:manipulation}
 <section role="dialog" aria-modal="true" aria-labelledby="intro-titel" style="margin: auto; width: 100%; max-width: 440px; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; border-radius: 14px; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h2 id="intro-titel" style="margin: 0; font-size: 30px; font-weight: 600; line-height: 1.15">Willkommen</h2>
-<p style="font-size: 18px; line-height: 1.45; margin: 0">Diese App begleitet dich durch den Rosenkranz, ein Gebet nach dem anderen. Zwei Hinweise vorab.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">Diese App begleitet dich durch den Rosenkranz, ein Gebet nach dem anderen. Ein paar Hinweise vorab.</p>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 12px">
@@ -359,6 +434,11 @@ button{touch-action:manipulation}
 <div style="display: flex; align-items: flex-start; gap: 14px"><span style="font-family: 'Source Sans 3', system-ui, sans-serif; flex: none; min-width: 48px; height: 32px; padding: 0 8px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid {{c.ink}}; border-radius: 8px; font-size: 15px; font-weight: 600">DE</span><p style="font-size: 18px; line-height: 1.45; margin: 0">Die Gebete auf Deutsch.</p></div>
 <div style="display: flex; align-items: flex-start; gap: 14px"><span style="font-family: 'Source Sans 3', system-ui, sans-serif; flex: none; min-width: 48px; height: 32px; padding: 0 8px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid {{c.ink}}; border-radius: 8px; font-size: 15px; font-weight: 600">LA</span><p style="font-size: 18px; line-height: 1.45; margin: 0">Die Gebete und Geheimnisse auf Latein.</p></div>
 <div style="display: flex; align-items: flex-start; gap: 14px"><span style="font-family: 'Source Sans 3', system-ui, sans-serif; flex: none; min-width: 48px; height: 32px; padding: 0 8px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid {{c.ink}}; border-radius: 8px; font-size: 15px; font-weight: 600; background: {{c.ink}}; color: {{c.paper}}">LA+</span><p style="font-size: 18px; line-height: 1.45; margin: 0">Latein mit Aussprachehilfe. Unter jedem lateinischen Text steht, wie er gesprochen wird, betonte Silben tragen einen Akzent. In den Einstellungen wählst du römische Aussprache (caeli wie „tschéli“) oder deutsche (caeli wie „zäli“).</p></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">Perlenzähler</span>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">Beim Ave Maria zeigt die App zehn Perlen, die du nach jedem Ave antippst. Wenn dich das stört oder du lieber mit deinem eigenen Rosenkranz zählst, schalte den Zähler in den Einstellungen unter „Perlenzähler“ aus.</p>
 </div>
 
 <sc-if value="{{introNotInstalled}}">
@@ -454,8 +534,12 @@ button{touch-action:manipulation}
 <span style="flex: 1 1 auto; min-width: 0; text-align: center; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: {{c.muted}}">{{section}}</span>
 <button type="button" onClick="{{toggleLang}}" aria-label="Sprache der Gebete wechseln: Deutsch, Latein, Latein mit Aussprachehilfe" style="min-width: 52px; height: 44px; padding: 0 10px; border: 1px solid {{c.ink}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; cursor: pointer">{{langLabel}}</button>
 </div>
-<div aria-hidden="true" style="height: 3px; border-radius: 2px; background: {{c.rule2}}; overflow: hidden">
-<div style="height: 3px; width: {{progress}}; background: {{c.accentFill}}"></div>
+<style>@keyframes rk-perle{0%{transform:scale(1)}40%{transform:scale(1.9)}100%{transform:scale(1.45)}}@keyframes rk-glanz{0%,100%{box-shadow:0 0 0 2px var(--rk-ring)}50%{box-shadow:0 0 0 4px var(--rk-ring)}}.rk-cur{transform:scale(1.45);animation:rk-perle .45s ease-out,rk-glanz 2.4s ease-in-out .45s infinite}.rk-x{animation:rk-perle .45s ease-out}@media (prefers-reduced-motion:reduce){.rk-cur,.rk-x{animation:none}}</style>
+<div aria-hidden="true" style="position: relative; height: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px">
+<div style="position: absolute; left: 4px; right: 4px; top: 50%; height: 1px; background: {{c.rule}}"></div>
+<sc-for list="{{chain}}" as="k" hint-placeholder-count="60">
+<span class="{{k.cls}}" style="position: relative; flex: none; box-sizing: border-box; width: {{k.w}}; height: {{k.h}}; border-radius: {{k.r}}; background: {{k.bg}}; --rk-ring: {{k.ring}}; {{k.extra}}"></span>
+</sc-for>
 </div>
 </header>
 
@@ -481,6 +565,9 @@ button{touch-action:manipulation}
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.accentText}}">{{kicker}}</span>
 <sc-if value="{{hasMystLine}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: {{mystSize}}; line-height: 1.3; font-style: italic">{{mystLine}}</span>
+</sc-if>
+<sc-if value="{{hasMystPron}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.35; color: {{c.muted}}">{{mystPron}}</span>
 </sc-if>
 </div>
 
@@ -597,7 +684,7 @@ button{touch-action:manipulation}
 <sc-if value="{{pronOn}}" hint-placeholder-val="{{ false }}">
 <div role="group" aria-label="Aussprache" style="display: flex; border: 1px solid {{c.ink}}; border-radius: 8px; overflow: hidden">
 <sc-for list="{{styles}}" as="o" hint-placeholder-count="2">
-<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="flex: 1 1 0; height: 40px; border: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; cursor: pointer">{{o.label}}</button>
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="flex: 1 1 0; height: 44px; border: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; cursor: pointer">{{o.label}}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -605,7 +692,7 @@ button{touch-action:manipulation}
 
 <nav aria-label="Gebete" style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{chips}}" as="ch" hint-placeholder-count="9">
-<button type="button" onClick="{{ch.go}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid {{c.rule}}; border-radius: 999px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">{{ch.label}}</button>
+<button type="button" onClick="{{ch.go}}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid {{c.rule}}; border-radius: 999px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">{{ch.label}}</button>
 </sc-for>
 </nav>
 
@@ -698,7 +785,7 @@ button{touch-action:manipulation}
 </sc-for>
 </section>
 
-<p style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.muted}}">Lateinische Schreibweise mit i statt j und ausgeschriebenem ae. Deutsche Fassung des Michaelsgebets nach Vatican News. Beim Fatima-Gebet ist die Lesart „inferiori“ oder „inferni“ noch offen.</p>
+<p style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.muted}}">Lateinische Schreibweise mit i statt j und ausgeschriebenem ae. Deutsche Fassung des Michaelsgebets nach Vatican News.</p>
 </div>
 </template>
 <noscript><p style="font-family:serif;padding:20px">Bitte JavaScript aktivieren, um die Rosenkranz-App zu nutzen.</p></noscript>

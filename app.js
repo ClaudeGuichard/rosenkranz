@@ -420,8 +420,8 @@ class Component extends DCLogic {
     try { sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) {}
     var dark = themePref === 'dunkel' || (themePref === 'system' && sysDark);
     var litOn = P.liturgischeFarbe === true || P.liturgischeFarbe === 'true';
-    var LIT = { jahreskreis: 'gruen', weihnachtszeit: 'weiss', osterzeit: 'weiss' };
-    var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'] };
+    var LIT = { jahreskreis: 'gruen', weihnachtszeit: 'weiss', osterzeit: 'weiss', advent: 'violett', fastenzeit: 'violett', triduum: 'rot' };
+    var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'], violett: ['#5E3A78', '#5E3A78', '#C2A5DB', '#6A4386'] };
     var AC = ACCENTS[litOn ? (LIT[P.season ?? 'jahreskreis'] || 'gruen') : 'rot'];
     var c = dark
       ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', accentText: AC[2], accentFill: AC[3] }
@@ -434,7 +434,19 @@ class Component extends DCLogic {
     var todayKey = ['gloriosa', 'gaudiosa', 'dolorosa', 'gloriosa', 'luminosa', 'dolorosa', 'gaudiosa'][now.getDay()];
     var m = (P.geheimnis && P.geheimnis !== 'heute') ? P.geheimnis : todayKey;
     var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-    // Für die Dauer eines Gebets festhalten: um Mitternacht wechseln sonst Geheimnis und Bilder mitten im Rosenkranz
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var today = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate());
+    // Gebetsstand: wird beim Schließen bis Mitternacht gemerkt (nur im echten Gebet, nicht auf den Beispielseiten)
+    var STORE = 'rosenkranz.v1.Gebetsstand';
+    var keep = hasClose && P.startSchritt === undefined;
+    var saved = null;
+    if (keep && !this.__checked) {
+      this.__checked = true;
+      try { saved = JSON.parse(window.localStorage.getItem(STORE) || 'null'); } catch (e) {}
+      if (!(saved && saved.datum === today && saved.m === m && !saved.last)) saved = null;
+      if (saved) { this.__m = saved.m; this.__doy = saved.doy; }
+    }
+    // Solange das Gebet offen ist, bleibt alles fest: um Mitternacht wechseln sonst Geheimnis und Bilder mitten im Rosenkranz
     if (!this.__m) { this.__m = m; this.__doy = doy; }
     m = this.__m; doy = this.__doy;
 
@@ -442,6 +454,17 @@ class Component extends DCLogic {
     var betr = mode === 'betr';
     var N = steps.length;
     var startIdx = Math.min(Math.max(+(P.startSchritt ?? 0), 0), N - 1);
+    if (saved) {
+      // Gespeicherten Schritt wiederfinden, auch wenn der Modus inzwischen ein anderer ist
+      var sg = saved.sig || {}, found = -1;
+      for (var q = 0; q < N && found < 0; q++) if (steps[q].part === sg.part && steps[q].dec === sg.dec && steps[q].key === sg.key && steps[q].open === sg.open) found = q;
+      if (found < 0 && sg.part === 'dec') for (var q2 = 0; q2 < N && found < 0; q2++) if (steps[q2].dec === sg.dec) found = q2;
+      if (found < 0) found = sg.part === 'close' ? N - 1 : 0;
+      var restore = { step: found };
+      if (saved.counts && (saved.mode === mode || (saved.mode !== 'betr' && mode !== 'betr'))) restore.counts = saved.counts;
+      if (saved.vars) restore.vars = saved.vars;
+      S = this.state = Object.assign({}, S, restore);
+    }
     var i = S.step !== undefined ? S.step : startIdx;
     var s = steps[i];
     var la = lang === 'la';
@@ -498,6 +521,10 @@ class Component extends DCLogic {
     var aveShort = mode === 'fort' && s.key === 'ave';
     if (aveShort && s.part === 'open') mystLine = la ? (s.open === 0 ? plain(OPEN_INS.laIntro) : '') : OPEN_INS.de[s.open];
     if (aveShort) showText = false;
+    var mystRaw = '';
+    if (la && s.part === 'dec') mystRaw = MYST_LA[m][s.dec];
+    if (la && aveShort && s.part === 'open' && s.open === 0) mystRaw = OPEN_INS.laIntro;
+    var mystPron = (mystRaw && pronMode !== 'aus') ? pron(mystRaw, pronMode) : '';
     var section = s.part === 'open' ? 'Eröffnung' : (s.part === 'close' ? 'Abschluss' : (s.dec + 1) + '. Gesätz · ' + NAME_DE[m][s.dec]);
     var setTitle = { gaudiosa: 'Die freudenreichen Geheimnisse', luminosa: 'Die lichtreichen Geheimnisse', dolorosa: 'Die schmerzhaften Geheimnisse', gloriosa: 'Die glorreichen Geheimnisse' }[m];
     var key = s.part === 'dec' ? GRP[m] + '-' + (s.dec + 1) + '-' + variant : '';
@@ -505,16 +532,69 @@ class Component extends DCLogic {
     if (betr) kicker = (s.dec + 1) + '. ' + kicker;
     if (s.key === 'ave' && s.part === 'open') kicker += ' · ' + OPEN_VIRT[s.open];
 
+    // Rosenkranzkette: Kreuz, große Perle, drei kleine, Medaille, fünf Gesätze, Abschluss
+    var chainEls = [];
+    var pushEl = function (kind, tag) { chainEls.push({ kind: kind, tag: tag }); };
+    pushEl('cross', 'kreuz'); pushEl('big', 'o-pater');
+    for (var co = 0; co < 3; co++) pushEl('small', 'o-ave-' + co);
+    pushEl('medal', 'o-end');
+    for (var cd = 0; cd < 5; cd++) {
+      pushEl('big', 'd' + cd + '-pater');
+      for (var cb = 0; cb < 10; cb++) pushEl('small', 'd' + cd + '-ave-' + cb);
+      pushEl('link', 'd' + cd + '-end');
+    }
+    pushEl('medal', 'close');
+    var tagIdx = function (t) { for (var q = 0; q < chainEls.length; q++) if (chainEls[q].tag === t) return q; return 0; };
+    var curK, groupFrom = -1, groupTo = -1;
+    if (s.part === 'open') {
+      curK = tagIdx(s.key === 'kreuz' || s.key === 'credo' ? 'kreuz' : s.key === 'pater' ? 'o-pater' : s.key === 'ave' ? 'o-ave-' + s.open : 'o-end');
+    } else if (s.part === 'close') {
+      curK = tagIdx('close');
+    } else if (s.key === 'ave' || s.key === 'betr') {
+      var first = tagIdx('d' + s.dec + '-ave-0');
+      if (perlenOn) curK = first + Math.min(cnt, 9);
+      else { curK = first; groupFrom = first; groupTo = first + 9; }
+      if (s.key === 'betr' && !perlenOn) { curK = tagIdx('d' + s.dec + '-pater'); groupFrom = curK; groupTo = curK + 10; }
+    } else {
+      curK = tagIdx(s.key === 'gloria' || s.key === 'fatima' ? 'd' + s.dec + '-end' : 'd' + s.dec + '-pater');
+    }
+    var chain = chainEls.map(function (el, q) {
+      var inGroup = q >= groupFrom && q <= groupTo && groupFrom >= 0;
+      var isCur = q === curK && groupFrom < 0;
+      var counted = (s.key === 'ave' || s.key === 'betr') && perlenOn && q >= tagIdx('d' + s.dec + '-ave-0') && q < tagIdx('d' + s.dec + '-ave-0') + cnt;
+      var done = q < curK || counted || (inGroup && q - groupFrom < cnt);
+      var col = isCur || done || inGroup ? c.accentFill : c.rule;
+      var dims = { cross: ['min(8px, 2.2vw)', '10px'], big: ['min(7px, 1.9vw)', 'min(7px, 1.9vw)'], small: ['min(4px, 1.1vw)', 'min(4px, 1.1vw)'],
+        medal: ['min(6px, 1.6vw)', 'min(6px, 1.6vw)'], link: ['min(5px, 1.3vw)', '2px'] }[el.kind];
+      var extra = '';
+      if (el.kind === 'cross') extra = 'background: linear-gradient(' + col + ', ' + col + ') center / 2px 100% no-repeat, linear-gradient(' + col + ', ' + col + ') center 30% / 100% 2px no-repeat;';
+      if (el.kind === 'medal') extra = 'transform: rotate(45deg);';
+      if (!done && !isCur && !inGroup && el.kind !== 'cross') extra += ' box-shadow: inset 0 0 0 1px ' + c.rule + '; background: ' + c.paper + ';';
+      if (isCur && el.kind !== 'cross') extra += ' z-index: 1;';
+      return { w: dims[0], h: dims[1], r: el.kind === 'small' || el.kind === 'big' ? '50%' : (el.kind === 'link' ? '1px' : '1px'),
+        bg: el.kind === 'cross' ? 'transparent' : col, ring: c.accentFill + '4D', cls: isCur ? (el.kind === 'cross' ? 'rk-x' : 'rk-cur') : '', extra: extra };
+    });
+
     var beadsArr = [];
     if (s.beads) for (var b = 0; b < s.beads; b++) beadsArr.push({ fill: b < cnt ? c.accentText : 'transparent' });
     var full = !!s.beads && cnt >= s.beads;
 
+    // Stand merken (Datum des letzten Schritts, damit er bis Mitternacht gilt)
+    if (keep) {
+      var where = s.part === 'open' ? 'Eröffnung · ' + s.de : s.part === 'close' ? 'Abschluss · ' + s.de
+        : (s.dec + 1) + '. Gesätz' + (betr ? '' : ' · ' + s.de + (s.beads && cnt ? ' (' + cnt + ' von ' + s.beads + ')' : ''));
+      try {
+        window.localStorage.setItem(STORE, JSON.stringify({ datum: today, m: m, doy: doy, mode: mode, step: i, last: i === N - 1,
+          sig: { part: s.part, dec: s.dec, key: s.key, open: s.open }, counts: S.counts || {}, vars: S.vars || {}, where: where }));
+      } catch (e) {}
+    }
     return {
       c: c,
       section: section,
       langLabel: langSel === 'la+' ? 'LA+' : (la ? 'LA' : 'DE'),
       toggleLang: function () { self.setState({ lang: { de: 'la', la: 'la+', 'la+': 'de' }[langSel] }); },
       progress: Math.round((i + 1) / N * 100) + '%',
+      chain: chain,
       hasImage: !!key, noImage: !key,
       img: key ? { src: IMG[key], alt: CREDIT[key][0] + ', ' + CREDIT[key][1], count: 'Bild ' + (vIdx + 1) + ' von 3' } : { src: '', alt: '', count: '' },
       nextImage: function () { var u = {}; for (var k in vars) u[k] = vars[k]; u[s.dec] = (vIdx + 1) % 3; self.setState({ vars: u }); },
@@ -532,6 +612,7 @@ class Component extends DCLogic {
       kicker: kicker,
       hasMystLine: (s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine),
       mystLine: mystLine, refLine: refLine,
+      hasMystPron: !!mystPron && ((s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine)), mystPron: mystPron,
       showLines: !betr && showText,
       showFlow: flow && !betr && showText,
       lineSize: longText ? '19px' : '22px',
@@ -552,7 +633,11 @@ class Component extends DCLogic {
       textTrack: S.hideText ? (dark ? '#5A544B' : '#B8AFA2') : c.accentFill,
       textJustify: S.hideText ? 'flex-start' : 'flex-end',
       hasHint: beginner && !!s.hint,
-      hint: perlenOn ? s.hint : s.hint.replace(' Tippe nach jedem Ave auf den Zähler.', ''),
+      hint: (function () {
+        var h = perlenOn ? s.hint : s.hint.replace(' Tippe nach jedem Ave auf den Zähler.', '');
+        if (la) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Auf Latein wird das Geheimnis nur einmal angesagt, das Ave bleibt ohne Einschub.');
+        return h;
+      })(),
       beads: beadsArr,
       beadLabel: s.beads ? 'Ave gebetet, ' + cnt + ' von ' + s.beads + ' gezählt' : '',
       prev: function () { toTop(); self.setState({ step: Math.max(0, i - 1) }); },
@@ -563,7 +648,7 @@ class Component extends DCLogic {
       rootH: P.vollbild ? '100%' : '844px',
       notLast: i < N - 1, isLast: i === N - 1,
       hasClose: hasClose, noClose: !hasClose,
-      close: function () { if (hasClose) P.onClose(); },
+      close: function () { if (keep && i === N - 1) { try { window.localStorage.removeItem(STORE); } catch (e) {} } if (hasClose) P.onClose(); },
       lastClose: i === N - 1 && hasClose, lastLink: i === N - 1 && !hasClose
     };
   }
@@ -865,9 +950,14 @@ function autoSeason(date) {
   var y = d.getFullYear();
   var e = new Date(y, 0, 6); var bap = new Date(y, 0, 6 + (7 - e.getDay()));
   if (d >= new Date(y, 11, 25) || d <= bap) return 'weihnachtszeit';
+  var c = new Date(y, 11, 25);
+  var adv = new Date(y, 11, 25 - ((c.getDay() || 7) + 21));
+  if (d >= adv) return 'advent';
   var easter = easterDate(y);
-  var pent = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 49);
-  if (d >= easter && d <= pent) return 'osterzeit';
+  var add = function (n) { return new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + n); };
+  if (d >= add(-46) && d < add(-3)) return 'fastenzeit';
+  if (d >= add(-3) && d < easter) return 'triduum';
+  if (d >= easter && d <= add(49)) return 'osterzeit';
   return 'jahreskreis';
 }
 var RK_ENV = (function () {
@@ -879,7 +969,7 @@ var RK_ENV = (function () {
   return { standalone: sa, showIOS: ios || !android, showAndroid: android || !ios };
 })();
 
-var SAINTS = {"reg":{"01-01":[["H","Hochfest der Gottesmutter Maria"]],"01-02":[["G","Hl. Basilius der Große und hl. Gregor von Nazianz"]],"01-03":[["g","Heiligster Name Jesu"]],"01-05":[["g","Hl. Johannes Nepomuk Neumann"]],"01-06":[["H","Erscheinung des Herrn"]],"01-07":[["g","Hl. Valentin von Rätien"],["g","Hl. Raimund von Peñafort"]],"01-08":[["g","Hl. Severin von Noricum"]],"01-13":[["g","Hl. Hilarius von Poitiers"]],"01-17":[["G","Hl. Antonius der Große"]],"01-20":[["g","Hl. Fabian"],["g","Hl. Sebastian"]],"01-21":[["G","Hl. Agnes"],["g","Hl. Meinrad"]],"01-22":[["g","Hl. Vinzenz von Saragossa"]],"01-23":[["g","Sel. Heinrich Seuse"]],"01-24":[["G","Hl. Franz von Sales"]],"01-25":[["F","Bekehrung des hl. Apostels Paulus"]],"01-26":[["G","Hl. Timotheus und hl. Titus"]],"01-27":[["g","Hl. Angela Merici"]],"01-28":[["G","Hl. Thomas von Aquin"]],"01-31":[["G","Hl. Johannes Bosco"]],"02-02":[["F","Darstellung des Herrn"]],"02-03":[["g","Hl. Blasius"],["g","Hl. Ansgar"]],"02-04":[["g","Hl. Rabanus Maurus"]],"02-05":[["G","Hl. Agatha"]],"02-06":[["G","Hl. Paul Miki und Gefährten"]],"02-08":[["g","Hl. Hieronymus Ämiliani"],["g","Hl. Josefine Bakhita"]],"02-10":[["G","Hl. Scholastika"]],"02-11":[["g","Gedenktag Unserer Lieben Frau in Lourdes"]],"02-14":[["F","Hl. Cyrill und hl. Methodius"]],"02-17":[["g","Hll. Sieben Gründer des Servitenordens"]],"02-21":[["g","Hl. Petrus Damiani"]],"02-22":[["F","Kathedra Petri"]],"02-23":[["G","Hl. Polykarp"]],"02-24":[["F","Hl. Matthias, Apostel"]],"02-25":[["g","Hl. Walburga"]],"02-27":[["g","Hl. Gregor von Narek"]],"03-04":[["g","Hl. Kasimir"]],"03-06":[["g","Hl. Fridolin von Säckingen"]],"03-07":[["G","Hl. Perpetua und hl. Felizitas"]],"03-08":[["g","Hl. Johannes von Gott"]],"03-09":[["g","Hl. Bruno von Querfurt"],["g","Hl. Franziska von Rom"]],"03-14":[["g","Hl. Mathilde"]],"03-15":[["g","Hl. Klemens Maria Hofbauer"]],"03-17":[["g","Hl. Gertrud von Nivelles"],["g","Hl. Patrick"]],"03-18":[["g","Hl. Cyrill von Jerusalem"]],"03-19":[["H","Hl. Josef, Bräutigam der Gottesmutter"]],"03-23":[["g","Hl. Turibio von Mongrovejo"]],"03-25":[["H","Verkündigung des Herrn"]],"03-26":[["g","Hl. Liudger"]],"04-02":[["g","Hl. Franz von Paola"]],"04-04":[["g","Hl. Isidor von Sevilla"]],"04-05":[["g","Hl. Vinzenz Ferrer"]],"04-07":[["G","Hl. Johannes Baptist de La Salle"]],"04-11":[["G","Hl. Stanislaus"]],"04-13":[["g","Hl. Martin I."]],"04-19":[["g","Hl. Leo IX."],["g","Sel. Marcel Callo"]],"04-21":[["g","Hl. Konrad von Parzham"],["g","Hl. Anselm von Canterbury"]],"04-23":[["g","Hl. Georg"],["g","Hl. Adalbert"]],"04-24":[["g","Hl. Fidelis von Sigmaringen"]],"04-25":[["F","Hl. Markus, Evangelist"]],"04-27":[["g","Hl. Petrus Canisius"]],"04-28":[["g","Hl. Peter Chanel"],["g","Hl. Ludwig Maria Grignion de Montfort"]],"04-29":[["F","Hl. Katharina von Siena"]],"04-30":[["g","Hl. Pius V."]],"05-01":[["g","Hl. Josef der Arbeiter"]],"05-02":[["G","Hl. Athanasius"]],"05-03":[["F","Hl. Philippus und hl. Jakobus, Apostel"]],"05-04":[["g","Hl. Florian und Gefährten"]],"05-05":[["g","Hl. Godehard"]],"05-10":[["g","Hl. Johannes von Avila"]],"05-12":[["g","Hl. Nereus und hl. Achilleus"],["g","Hl. Pankratius"]],"05-13":[["g","Gedenktag Unserer Lieben Frau in Fatima"]],"05-16":[["g","Hl. Johannes Nepomuk"]],"05-18":[["g","Hl. Johannes I."]],"05-20":[["g","Hl. Bernhardin von Siena"]],"05-21":[["g","Hl. Hermann Josef"],["g","Hl. Christophorus Magallanes und Gefährten"]],"05-22":[["g","Hl. Rita von Cascia"]],"05-25":[["g","Hl. Beda der Ehrwürdige"],["g","Hl. Gregor VII."],["g","Hl. Maria Magdalena von Pazzi"]],"05-26":[["G","Hl. Philipp Neri"]],"05-27":[["g","Hl. Augustinus von Canterbury"]],"05-29":[["g","Hl. Paul VI."]],"06-01":[["G","Hl. Justin"]],"06-02":[["g","Hl. Marcellinus und hl. Petrus"]],"06-03":[["G","Hl. Karl Lwanga und Gefährten"]],"06-05":[["G","Hl. Bonifatius"]],"06-06":[["g","Hl. Norbert von Xanten"]],"06-09":[["g","Hl. Ephräm der Syrer"]],"06-11":[["G","Hl. Barnabas, Apostel"]],"06-13":[["G","Hl. Antonius von Padua"]],"06-15":[["g","Hl. Vitus"]],"06-16":[["g","Hl. Benno von Meißen"]],"06-19":[["g","Hl. Romuald"]],"06-21":[["G","Hl. Aloisius Gonzaga"]],"06-22":[["g","Hl. Paulinus von Nola"],["g","Hl. John Fisher und hl. Thomas Morus"]],"06-24":[["H","Geburt des hl. Johannes des Täufers"]],"06-27":[["g","Hl. Hemma von Gurk"],["g","Hl. Cyrill von Alexandrien"]],"06-28":[["G","Hl. Irenäus von Lyon"]],"06-29":[["H","Hl. Petrus und hl. Paulus, Apostel"]],"06-30":[["g","Hl. Otto von Bamberg"],["g","Die ersten heiligen Märtyrer der Stadt Rom"]],"07-02":[["F","Mariä Heimsuchung"]],"07-03":[["F","Hl. Thomas, Apostel"]],"07-04":[["g","Hl. Ulrich von Augsburg"],["g","Hl. Elisabeth von Portugal"]],"07-05":[["g","Hl. Antonius Maria Zaccaria"]],"07-06":[["g","Hl. Maria Goretti"]],"07-07":[["g","Hl. Willibald"]],"07-08":[["g","Hl. Kilian und Gefährten"]],"07-09":[["g","Hl. Augustinus Zhao Rong und Gefährten"]],"07-10":[["g","Hl. Knud, hl. Erich und hl. Olaf"]],"07-11":[["F","Hl. Benedikt von Nursia"]],"07-13":[["g","Hl. Heinrich und hl. Kunigunde"]],"07-14":[["g","Hl. Kamillus von Lellis"]],"07-15":[["G","Hl. Bonaventura"]],"07-16":[["g","Gedenktag Unserer Lieben Frau auf dem Berge Karmel"]],"07-20":[["g","Hl. Margareta von Antiochien"],["g","Hl. Apollinaris"]],"07-21":[["g","Hl. Laurentius von Brindisi"]],"07-22":[["F","Hl. Maria Magdalena"]],"07-23":[["F","Hl. Birgitta von Schweden"]],"07-24":[["g","Hl. Christophorus"],["g","Hl. Scharbel Machluf"]],"07-25":[["F","Hl. Jakobus, Apostel"]],"07-26":[["G","Hl. Joachim und hl. Anna"]],"07-29":[["G","Hl. Marta, hl. Maria und hl. Lazarus"]],"07-30":[["g","Hl. Petrus Chrysologus"]],"07-31":[["G","Hl. Ignatius von Loyola"]],"08-01":[["G","Hl. Alfons Maria von Liguori"]],"08-02":[["g","Hl. Eusebius von Vercelli"],["g","Hl. Petrus Julianus Eymard"]],"08-04":[["G","Hl. Johannes Maria Vianney"]],"08-05":[["g","Weihetag der Basilika Santa Maria Maggiore"]],"08-06":[["F","Verklärung des Herrn"]],"08-07":[["g","Hl. Xystus II. und Gefährten"],["g","Hl. Kajetan"]],"08-08":[["G","Hl. Dominikus"]],"08-09":[["F","Hl. Teresia Benedicta vom Kreuz (Edith Stein)"]],"08-10":[["F","Hl. Laurentius"]],"08-11":[["G","Hl. Klara von Assisi"]],"08-12":[["g","Hl. Johanna Franziska von Chantal"]],"08-13":[["g","Hl. Pontianus und hl. Hippolyt"]],"08-14":[["G","Hl. Maximilian Maria Kolbe"]],"08-15":[["H","Mariä Aufnahme in den Himmel"]],"08-16":[["g","Hl. Stephan von Ungarn"]],"08-19":[["g","Hl. Johannes Eudes"]],"08-20":[["G","Hl. Bernhard von Clairvaux"]],"08-21":[["G","Hl. Pius X."]],"08-22":[["G","Maria Königin"]],"08-23":[["g","Hl. Rosa von Lima"]],"08-24":[["F","Hl. Bartholomäus, Apostel"]],"08-25":[["g","Hl. Ludwig IX."],["g","Hl. Josef von Calasanz"]],"08-27":[["G","Hl. Monika"]],"08-28":[["G","Hl. Augustinus"]],"08-29":[["G","Enthauptung Johannes des Täufers"]],"08-31":[["g","Hl. Paulinus von Trier"]],"09-03":[["G","Hl. Gregor der Große"]],"09-05":[["g","Hl. Teresa von Kalkutta"]],"09-08":[["F","Mariä Geburt"]],"09-09":[["g","Hl. Petrus Claver"]],"09-12":[["g","Mariä Namen"]],"09-13":[["G","Hl. Johannes Chrysostomus"]],"09-14":[["F","Kreuzerhöhung"]],"09-15":[["G","Gedächtnis der Schmerzen Mariens"]],"09-16":[["G","Hl. Kornelius und hl. Cyprian"]],"09-17":[["g","Hl. Robert Bellarmin"],["g","Hl. Hildegard von Bingen"]],"09-18":[["g","Hl. Lambert von Maastricht"]],"09-19":[["g","Hl. Januarius"]],"09-20":[["G","Hl. Andreas Kim Taegon, hl. Paul Chong Hasang und Gefährten"]],"09-21":[["F","Hl. Matthäus, Apostel und Evangelist"]],"09-22":[["g","Hl. Mauritius und Gefährten"]],"09-23":[["G","Hl. Pio von Pietrelcina"]],"09-24":[["g","Hl. Rupert und hl. Virgil"]],"09-25":[["g","Hl. Niklaus von Flüe"]],"09-26":[["g","Hl. Kosmas und hl. Damian"]],"09-27":[["G","Hl. Vinzenz von Paul"]],"09-28":[["g","Hl. Lioba"],["g","Hl. Wenzel"],["g","Hl. Laurentius Ruiz und Gefährten"]],"09-29":[["F","Hl. Michael, hl. Gabriel und hl. Rafael, Erzengel"]],"09-30":[["G","Hl. Hieronymus"]],"10-01":[["G","Hl. Theresia vom Kinde Jesus"]],"10-02":[["G","Heilige Schutzengel"]],"10-04":[["G","Hl. Franz von Assisi"]],"10-05":[["g","Hl. Faustyna Kowalska"]],"10-06":[["g","Hl. Bruno"]],"10-07":[["G","Unsere Liebe Frau vom Rosenkranz"]],"10-09":[["g","Hl. Dionysius und Gefährten"],["g","Hl. Johannes Leonardi"],["g","Hl. John Henry Newman"]],"10-11":[["g","Hl. Johannes XXIII."]],"10-14":[["g","Hl. Kallistus I."]],"10-15":[["G","Hl. Teresa von Ávila"]],"10-16":[["g","Hl. Hedwig von Andechs"],["g","Hl. Margareta Maria Alacoque"],["g","Hl. Gallus"]],"10-17":[["G","Hl. Ignatius von Antiochien"]],"10-18":[["F","Hl. Lukas, Evangelist"]],"10-19":[["g","Hl. Johannes de Brébeuf, hl. Isaak Jogues und Gefährten"],["g","Hl. Paul vom Kreuz"]],"10-20":[["g","Hl. Wendelin"]],"10-21":[["g","Hl. Ursula und Gefährtinnen"]],"10-22":[["g","Hl. Johannes Paul II."]],"10-23":[["g","Hl. Johannes von Capestrano"]],"10-24":[["g","Hl. Antonius Maria Claret"]],"10-28":[["F","Hl. Simon und hl. Judas, Apostel"]],"10-31":[["g","Hl. Wolfgang von Regensburg"]],"11-01":[["H","Allerheiligen"]],"11-02":[["H","Allerseelen"]],"11-03":[["g","Hl. Martin von Porres"],["g","Hl. Hubert"],["g","Hl. Pirmin"],["g","Sel. Rupert Mayer"]],"11-04":[["G","Hl. Karl Borromäus"]],"11-06":[["g","Hl. Leonhard"]],"11-07":[["g","Hl. Willibrord"]],"11-09":[["F","Weihetag der Lateranbasilika"]],"11-10":[["G","Hl. Leo der Große"]],"11-11":[["G","Hl. Martin von Tours"]],"11-12":[["G","Hl. Josaphat"]],"11-15":[["g","Hl. Albert der Große"],["g","Hl. Leopold III."]],"11-16":[["g","Hl. Margareta von Schottland"]],"11-17":[["g","Hl. Gertrud von Helfta"]],"11-18":[["g","Weihetag der Basiliken St. Peter und St. Paul"]],"11-19":[["G","Hl. Elisabeth von Thüringen"]],"11-20":[["g","Hl. Korbinian"]],"11-21":[["G","Gedenktag Unserer Lieben Frau in Jerusalem"]],"11-22":[["G","Hl. Cäcilia"]],"11-23":[["g","Hl. Klemens I."],["g","Hl. Kolumban"]],"11-24":[["G","Hl. Andreas Dung-Lac und Gefährten"]],"11-25":[["g","Hl. Katharina von Alexandrien"]],"11-26":[["g","Hl. Konrad und hl. Gebhard von Konstanz"]],"11-30":[["F","Hl. Andreas, Apostel"]],"12-02":[["g","Hl. Luzius von Chur"]],"12-03":[["G","Hl. Franz Xaver"]],"12-04":[["g","Hl. Barbara"],["g","Hl. Johannes von Damaskus"],["g","Sel. Adolph Kolping"]],"12-05":[["g","Hl. Anno"]],"12-06":[["g","Hl. Nikolaus"]],"12-07":[["G","Hl. Ambrosius"]],"12-08":[["H","Hochfest der ohne Erbsünde empfangenen Jungfrau und Gottesmutter Maria"]],"12-09":[["g","Hl. Juan Diego Cuauhtlatoatzin"]],"12-10":[["g","Gedenktag Unserer Lieben Frau von Loreto"]],"12-11":[["g","Hl. Damasus I."]],"12-12":[["g","Unsere Liebe Frau von Guadalupe"]],"12-13":[["G","Hl. Luzia"],["g","Hl. Odilia"]],"12-14":[["G","Hl. Johannes vom Kreuz"]],"12-23":[["g","Hl. Johannes von Krakau"]],"12-25":[["H","Geburt des Herrn"]],"12-26":[["F","Hl. Stephanus"]],"12-27":[["F","Hl. Johannes, Apostel und Evangelist"]],"12-28":[["F","Unschuldige Kinder"]],"12-29":[["g","Hl. Thomas Becket"]],"12-31":[["g","Hl. Silvester I."]]},"c62":{"01-01":[["I","Oktavtag von Weihnachten"]],"01-05":[["C","Hl. Telesphorus"]],"01-06":[["I","Erscheinung des Herrn"]],"01-11":[["C","Hl. Hyginus"]],"01-13":[["II","Gedächtnis der Taufe des Herrn"]],"01-14":[["III","Hl. Hilarius"],["C","Hl. Felix von Nola"]],"01-15":[["III","Hl. Paulus der Einsiedler"],["C","Hl. Maurus"]],"01-16":[["III","Hl. Marcellus I."]],"01-17":[["III","Hl. Antonius der Große"]],"01-18":[["C","Hl. Priska"]],"01-19":[["C","Hll. Marius, Martha, Audifax und Abachum"],["C","Hl. Knud"]],"01-20":[["III","Hl. Fabian und hl. Sebastian"]],"01-21":[["III","Hl. Agnes"]],"01-22":[["III","Hl. Vinzenz und hl. Anastasius"]],"01-23":[["III","Hl. Raimund von Peñafort"],["C","Hl. Emerentiana"]],"01-24":[["III","Hl. Timotheus"]],"01-25":[["III","Bekehrung des hl. Paulus"],["C","Hl. Petrus"]],"01-26":[["III","Hl. Polykarp"]],"01-27":[["III","Hl. Johannes Chrysostomus"]],"01-28":[["III","Hl. Petrus Nolascus"],["C","Hl. Agnes"]],"01-29":[["III","Hl. Franz von Sales"]],"01-30":[["III","Hl. Martina"]],"01-31":[["III","Hl. Johannes Bosco"]],"02-01":[["III","Hl. Ignatius von Antiochien"]],"02-02":[["II","Mariä Lichtmess"]],"02-03":[["C","Hl. Blasius"]],"02-04":[["III","Hl. Andreas Corsini"]],"02-05":[["III","Hl. Agatha"]],"02-06":[["III","Hl. Titus"],["C","Hl. Dorothea"]],"02-07":[["III","Hl. Romuald"]],"02-08":[["III","Hl. Johannes von Matha"]],"02-09":[["III","Hl. Cyrill von Alexandrien"],["C","Hl. Apollonia"]],"02-10":[["III","Hl. Scholastika"]],"02-11":[["III","Erscheinung der Unbefleckten Jungfrau in Lourdes"]],"02-12":[["III","Hll. Sieben Gründer des Servitenordens"]],"02-14":[["C","Hl. Valentin"]],"02-15":[["C","Hl. Faustinus und hl. Jovita"]],"02-18":[["C","Hl. Simeon"]],"02-22":[["II","Kathedra Petri"],["C","Hl. Paulus"]],"02-23":[["III","Hl. Petrus Damiani"]],"02-24":[["II","Hl. Matthias, Apostel"]],"02-27":[["III","Hl. Gabriel von der schmerzhaften Muttergottes"]],"03-04":[["III","Hl. Kasimir"],["C","Hl. Lucius I."]],"03-06":[["III","Hl. Perpetua und hl. Felizitas"]],"03-07":[["III","Hl. Thomas von Aquin"]],"03-08":[["III","Hl. Johannes von Gott"]],"03-09":[["III","Hl. Franziska von Rom"]],"03-10":[["III","Hll. Vierzig Märtyrer"]],"03-12":[["III","Hl. Gregor der Große"]],"03-17":[["III","Hl. Patrick"]],"03-18":[["III","Hl. Cyrill von Jerusalem"]],"03-19":[["I","Hl. Josef, Bräutigam der Gottesmutter"]],"03-21":[["III","Hl. Benedikt"]],"03-24":[["III","Hl. Erzengel Gabriel"]],"03-25":[["I","Mariä Verkündigung"]],"03-27":[["III","Hl. Johannes von Damaskus"]],"03-28":[["III","Hl. Johannes von Capestrano"]],"04-02":[["III","Hl. Franz von Paola"]],"04-04":[["III","Hl. Isidor"]],"04-05":[["III","Hl. Vinzenz Ferrer"]],"04-11":[["III","Hl. Leo der Große"]],"04-13":[["III","Hl. Hermenegild"]],"04-14":[["III","Hl. Justin"],["C","Hll. Tiburtius, Valerian und Maximus"]],"04-17":[["C","Hl. Anicetus"]],"04-21":[["III","Hl. Anselm"]],"04-22":[["III","Hl. Soter und hl. Cajus"]],"04-23":[["C","Hl. Georg"]],"04-24":[["III","Hl. Fidelis von Sigmaringen"]],"04-25":[["II","Hl. Markus, Evangelist"]],"04-26":[["III","Hl. Kletus und hl. Marcellinus"]],"04-27":[["III","Hl. Petrus Canisius"]],"04-28":[["III","Hl. Paul vom Kreuz"]],"04-29":[["III","Hl. Petrus von Verona"]],"04-30":[["III","Hl. Katharina von Siena"]],"05-01":[["I","Hl. Josef der Arbeiter"]],"05-02":[["III","Hl. Athanasius"]],"05-03":[["C","Hll. Alexander, Eventius und Theodul"],["C","Hl. Juvenal"]],"05-04":[["III","Hl. Monika"]],"05-05":[["III","Hl. Pius V."]],"05-07":[["III","Hl. Stanislaus"]],"05-09":[["III","Hl. Gregor von Nazianz"]],"05-10":[["III","Hl. Antoninus"],["C","Hl. Gordian und hl. Epimachus"]],"05-11":[["II","Hl. Philippus und hl. Jakobus, Apostel"]],"05-12":[["III","Hll. Nereus, Achilleus, Domitilla und Pankratius"]],"05-13":[["III","Hl. Robert Bellarmin"]],"05-14":[["C","Hl. Bonifatius von Tarsus"]],"05-15":[["III","Hl. Johannes Baptist de La Salle"]],"05-16":[["III","Hl. Ubald"]],"05-17":[["III","Hl. Paschalis Baylon"]],"05-18":[["III","Hl. Venantius"]],"05-19":[["III","Hl. Petrus Cölestin"],["C","Hl. Pudentiana"]],"05-20":[["III","Hl. Bernhardin von Siena"]],"05-25":[["III","Hl. Gregor VII."],["C","Hl. Urban I."]],"05-26":[["III","Hl. Philipp Neri"],["C","Hl. Eleutherius"]],"05-27":[["III","Hl. Beda der Ehrwürdige"],["C","Hl. Johannes I."]],"05-28":[["III","Hl. Augustinus von Canterbury"]],"05-29":[["III","Hl. Maria Magdalena von Pazzi"]],"05-30":[["C","Hl. Felix I."]],"05-31":[["II","Maria Königin"],["C","Hl. Petronilla"]],"06-01":[["III","Hl. Angela Merici"]],"06-02":[["C","Hll. Marcellinus, Petrus und Erasmus"]],"06-04":[["III","Hl. Franz Caracciolo"]],"06-05":[["III","Hl. Bonifatius"]],"06-06":[["III","Hl. Norbert"]],"06-09":[["C","Hl. Primus und hl. Felicianus"]],"06-10":[["III","Hl. Margareta von Schottland"]],"06-11":[["III","Hl. Barnabas, Apostel"]],"06-12":[["III","Hl. Johannes von Sahagún"],["C","Hll. Basilides, Cyrinus, Nabor und Nazarius"]],"06-13":[["III","Hl. Antonius von Padua"]],"06-14":[["III","Hl. Basilius der Große"]],"06-15":[["C","Hll. Vitus, Modestus und Crescentia"]],"06-17":[["III","Hl. Gregor Barbarigo"]],"06-18":[["III","Hl. Ephräm der Syrer"],["C","Hl. Markus und hl. Marcellianus"]],"06-19":[["III","Hl. Juliana Falconieri"],["C","Hl. Gervasius und hl. Protasius"]],"06-20":[["C","Hl. Silverius"]],"06-21":[["III","Hl. Aloisius Gonzaga"]],"06-22":[["III","Hl. Paulinus von Nola"]],"06-23":[["II","Vigil von Johannes dem Täufer"]],"06-24":[["I","Geburt des hl. Johannes des Täufers"]],"06-25":[["III","Hl. Wilhelm von Vercelli"]],"06-26":[["III","Hl. Johannes und hl. Paulus"]],"06-28":[["II","Vigil von Petrus und Paulus"]],"06-29":[["I","Hl. Petrus und hl. Paulus, Apostel"]],"06-30":[["III","Gedächtnis des hl. Paulus"]],"07-01":[["I","Kostbares Blut unseres Herrn Jesus Christus"]],"07-02":[["II","Mariä Heimsuchung"],["C","Hl. Processus und hl. Martinian"]],"07-03":[["III","Hl. Irenäus"]],"07-05":[["III","Hl. Antonius Maria Zaccaria"]],"07-07":[["III","Hl. Cyrill und hl. Methodius"]],"07-08":[["III","Hl. Elisabeth von Portugal"]],"07-10":[["III","Hll. Sieben Brüder"],["C","Hl. Rufina und hl. Secunda"]],"07-11":[["C","Hl. Pius I."]],"07-12":[["III","Hl. Johannes Gualbertus"],["C","Hl. Nabor und hl. Felix"]],"07-14":[["III","Hl. Bonaventura"]],"07-15":[["III","Hl. Heinrich II."]],"07-16":[["C","Unsere Liebe Frau auf dem Berge Karmel"]],"07-17":[["C","Hl. Alexius"]],"07-18":[["III","Hl. Kamillus von Lellis"],["C","Hl. Symphorosa und ihre sieben Söhne"]],"07-19":[["III","Hl. Vinzenz von Paul"]],"07-20":[["III","Hl. Hieronymus Ämiliani"],["C","Hl. Margareta"]],"07-21":[["III","Hl. Laurentius von Brindisi"]],"07-22":[["III","Hl. Maria Magdalena"]],"07-23":[["III","Hl. Apollinaris"]],"07-24":[["C","Hl. Christina"]],"07-25":[["II","Hl. Jakobus, Apostel"]],"07-26":[["II","Hl. Anna"]],"07-27":[["C","Hl. Pantaleon"]],"07-28":[["III","Hll. Nazarius, Celsus, Viktor I. und Innozenz I."]],"07-29":[["III","Hl. Marta"]],"07-30":[["C","Hl. Abdon und hl. Sennen"]],"07-31":[["III","Hl. Ignatius von Loyola"]],"08-01":[["C","Hll. Makkabäische Brüder"]],"08-02":[["III","Hl. Alfons Maria von Liguori"],["C","Hl. Stephan I."]],"08-04":[["III","Hl. Dominikus"]],"08-05":[["III","Weihe der Kirche Maria Schnee"]],"08-06":[["II","Verklärung des Herrn"],["C","Hll. Xystus II., Felicissimus und Agapitus"]],"08-07":[["III","Hl. Kajetan"],["C","Hl. Donatus"]],"08-08":[["III","Hl. Johannes Maria Vianney"],["C","Hll. Cyriakus, Largus und Smaragdus"]],"08-09":[["III","Vigil des hl. Laurentius"],["C","Hl. Romanus"]],"08-10":[["II","Hl. Laurentius"]],"08-11":[["C","Hl. Tiburtius und hl. Susanna"]],"08-12":[["III","Hl. Klara"]],"08-13":[["C","Hl. Hippolyt und hl. Cassian"]],"08-14":[["II","Vigil von Mariä Himmelfahrt"],["C","Hl. Eusebius"]],"08-15":[["I","Mariä Himmelfahrt"]],"08-16":[["II","Hl. Joachim"]],"08-17":[["III","Hl. Hyazinth"]],"08-18":[["C","Hl. Agapitus"]],"08-19":[["III","Hl. Johannes Eudes"]],"08-20":[["III","Hl. Bernhard von Clairvaux"]],"08-21":[["III","Hl. Johanna Franziska von Chantal"]],"08-22":[["II","Unbeflecktes Herz Mariä"],["C","Hl. Timotheus und Gefährten"]],"08-23":[["III","Hl. Philippus Benitius"]],"08-24":[["II","Hl. Bartholomäus, Apostel"]],"08-25":[["III","Hl. Ludwig IX."]],"08-26":[["C","Hl. Zephyrinus"]],"08-27":[["III","Hl. Josef von Calasanz"]],"08-28":[["III","Hl. Augustinus"],["C","Hl. Hermes"]],"08-29":[["III","Enthauptung Johannes des Täufers"],["C","Hl. Sabina"]],"08-30":[["III","Hl. Rosa von Lima"],["C","Hl. Felix und hl. Adauctus"]],"08-31":[["III","Hl. Raimund Nonnatus"]],"09-01":[["C","Hl. Ägidius"],["C","Hll. Zwölf Brüder"]],"09-02":[["III","Hl. Stephan von Ungarn"]],"09-03":[["III","Hl. Pius X."]],"09-05":[["III","Hl. Laurentius Justinianus"]],"09-08":[["II","Mariä Geburt"],["C","Hl. Hadrian"]],"09-09":[["C","Hl. Gorgonius"]],"09-10":[["III","Hl. Nikolaus von Tolentino"]],"09-11":[["C","Hl. Protus und hl. Hyazinth"]],"09-12":[["III","Mariä Namen"]],"09-14":[["II","Kreuzerhöhung"]],"09-15":[["II","Sieben Schmerzen Mariens"],["C","Hl. Nikomedes"]],"09-16":[["III","Hl. Kornelius und hl. Cyprian"],["C","Hll. Euphemia, Lucia und Geminianus"]],"09-17":[["C","Wundmale des hl. Franziskus"]],"09-18":[["III","Hl. Josef von Copertino"]],"09-19":[["III","Hl. Januarius und Gefährten"]],"09-20":[["C","Hl. Eustachius und Gefährten"]],"09-21":[["II","Hl. Matthäus, Apostel und Evangelist"]],"09-22":[["III","Hl. Thomas von Villanova"],["C","Hl. Mauritius und Gefährten"]],"09-23":[["III","Hl. Linus"],["C","Hl. Thekla"]],"09-24":[["C","Unsere Liebe Frau vom Loskauf der Gefangenen"]],"09-26":[["C","Hl. Cyprian und hl. Justina"]],"09-27":[["III","Hl. Kosmas und hl. Damian"]],"09-28":[["III","Hl. Wenzel"]],"09-29":[["I","Weihe der Kirche des hl. Erzengels Michael"]],"09-30":[["III","Hl. Hieronymus"]],"10-01":[["C","Hl. Remigius"]],"10-02":[["III","Heilige Schutzengel"]],"10-03":[["III","Hl. Theresia vom Kinde Jesus"]],"10-04":[["III","Hl. Franz von Assisi"]],"10-05":[["C","Hl. Placidus und Gefährten"]],"10-06":[["III","Hl. Bruno"]],"10-07":[["II","Unsere Liebe Frau vom Rosenkranz"],["C","Hl. Markus"]],"10-08":[["III","Hl. Birgitta"],["C","Hll. Sergius, Bacchus, Marcellus und Apuleius"]],"10-09":[["III","Hl. Johannes Leonardi"],["C","Hll. Dionysius, Rustikus und Eleutherius"]],"10-10":[["III","Hl. Franz Borgia"]],"10-11":[["II","Mutterschaft Mariens"]],"10-13":[["III","Hl. Eduard der Bekenner"]],"10-14":[["III","Hl. Kallistus I."]],"10-15":[["III","Hl. Teresa von Ávila"]],"10-16":[["III","Hl. Hedwig"]],"10-17":[["III","Hl. Margareta Maria Alacoque"]],"10-18":[["II","Hl. Lukas, Evangelist"]],"10-19":[["III","Hl. Petrus von Alcantara"]],"10-20":[["III","Hl. Johannes von Krakau"]],"10-21":[["C","Hl. Hilarion"],["C","Hl. Ursula und Gefährtinnen"]],"10-23":[["III","Hl. Antonius Maria Claret"]],"10-24":[["III","Hl. Erzengel Raphael"]],"10-25":[["C","Hl. Chrysanthus und hl. Daria"]],"10-26":[["C","Hl. Evaristus"]],"10-28":[["II","Hl. Simon und hl. Judas, Apostel"]],"11-01":[["I","Allerheiligen"]],"11-02":[["I","Allerseelen"]],"11-04":[["III","Hl. Karl Borromäus"],["C","Hl. Vitalis und hl. Agricola"]],"11-08":[["C","Hll. Vier Gekrönte"]],"11-09":[["II","Weihe der Lateranbasilika"],["C","Hl. Theodor"]],"11-10":[["III","Hl. Andreas Avellino"],["C","Hll. Tryphon, Respicius und Nympha"]],"11-11":[["III","Hl. Martin von Tours"],["C","Hl. Menas"]],"11-12":[["III","Hl. Martin I."]],"11-13":[["III","Hl. Didakus"]],"11-14":[["III","Hl. Josaphat"]],"11-15":[["III","Hl. Albert der Große"]],"11-16":[["III","Hl. Gertrud"]],"11-17":[["III","Hl. Gregor der Wundertäter"]],"11-18":[["III","Weihe der Basiliken St. Peter und St. Paul"]],"11-19":[["III","Hl. Elisabeth von Thüringen"],["C","Hl. Pontianus"]],"11-20":[["III","Hl. Felix von Valois"]],"11-21":[["III","Mariä Opferung"]],"11-22":[["III","Hl. Cäcilia"]],"11-23":[["III","Hl. Klemens I."],["C","Hl. Felizitas"]],"11-24":[["III","Hl. Johannes vom Kreuz"],["C","Hl. Chrysogonus"]],"11-25":[["III","Hl. Katharina von Alexandrien"]],"11-26":[["III","Hl. Silvester Gozzolini"],["C","Hl. Petrus von Alexandrien"]],"11-29":[["C","Hl. Saturninus"]],"11-30":[["II","Hl. Andreas, Apostel"]],"12-02":[["III","Hl. Bibiana"]],"12-03":[["III","Hl. Franz Xaver"]],"12-04":[["III","Hl. Petrus Chrysologus"],["C","Hl. Barbara"]],"12-05":[["C","Hl. Sabbas"]],"12-06":[["III","Hl. Nikolaus"]],"12-07":[["III","Hl. Ambrosius"]],"12-08":[["I","Unbefleckte Empfängnis Mariens"]],"12-10":[["C","Hl. Melchiades"]],"12-11":[["III","Hl. Damasus I."]],"12-13":[["III","Hl. Luzia"]],"12-16":[["III","Hl. Eusebius von Vercelli"]],"12-21":[["II","Hl. Thomas, Apostel"]],"12-24":[["I","Heiliger Abend (Vigil von Weihnachten)"]],"12-25":[["I","Geburt des Herrn"]],"12-26":[["II","Hl. Stephanus"]],"12-27":[["II","Hl. Johannes, Apostel und Evangelist"]],"12-28":[["II","Unschuldige Kinder"]],"12-29":[["II","Tag in der Weihnachtsoktav"],["C","Hl. Thomas Becket"]],"12-30":[["II","Tag in der Weihnachtsoktav"]],"12-31":[["II","Tag in der Weihnachtsoktav"],["C","Hl. Silvester I."]]}};
+var SAINTS = {"reg":{"01-01":[["H","Hochfest der Gottesmutter Maria"]],"01-02":[["G","Hl. Basilius der Große und hl. Gregor von Nazianz"]],"01-03":[["g","Heiligster Name Jesu"]],"01-05":[["g","Hl. Johannes Nepomuk Neumann"]],"01-06":[["H","Erscheinung des Herrn"]],"01-07":[["g","Hl. Valentin von Rätien"],["g","Hl. Raimund von Peñafort"]],"01-08":[["g","Hl. Severin von Noricum"]],"01-13":[["g","Hl. Hilarius von Poitiers"]],"01-17":[["G","Hl. Antonius der Große"]],"01-20":[["g","Hl. Fabian"],["g","Hl. Sebastian"]],"01-21":[["G","Hl. Agnes"],["g","Hl. Meinrad"]],"01-22":[["g","Hl. Vinzenz von Saragossa"]],"01-23":[["g","Sel. Heinrich Seuse"]],"01-24":[["G","Hl. Franz von Sales"]],"01-25":[["F","Bekehrung des hl. Apostels Paulus"]],"01-26":[["G","Hl. Timotheus und hl. Titus"]],"01-27":[["g","Hl. Angela Merici"]],"01-28":[["G","Hl. Thomas von Aquin"]],"01-31":[["G","Hl. Johannes Bosco"]],"02-02":[["F","Darstellung des Herrn"]],"02-03":[["g","Hl. Blasius"],["g","Hl. Ansgar"]],"02-04":[["g","Hl. Rabanus Maurus"]],"02-05":[["G","Hl. Agatha"]],"02-06":[["G","Hl. Paul Miki und Gefährten"]],"02-08":[["g","Hl. Hieronymus Ämiliani"],["g","Hl. Josefine Bakhita"]],"02-10":[["G","Hl. Scholastika"]],"02-11":[["g","Gedenktag Unserer Lieben Frau in Lourdes"]],"02-14":[["F","Hl. Cyrill und hl. Methodius"]],"02-17":[["g","Hll. Sieben Gründer des Servitenordens"]],"02-21":[["g","Hl. Petrus Damiani"]],"02-22":[["F","Kathedra Petri"]],"02-23":[["G","Hl. Polykarp"]],"02-24":[["F","Hl. Matthias, Apostel"]],"02-25":[["g","Hl. Walburga"]],"02-27":[["g","Hl. Gregor von Narek"]],"03-04":[["g","Hl. Kasimir"]],"03-06":[["g","Hl. Fridolin von Säckingen"]],"03-07":[["G","Hl. Perpetua und hl. Felizitas"]],"03-08":[["g","Hl. Johannes von Gott"]],"03-09":[["g","Hl. Bruno von Querfurt"],["g","Hl. Franziska von Rom"]],"03-14":[["g","Hl. Mathilde"]],"03-15":[["g","Hl. Klemens Maria Hofbauer"]],"03-17":[["g","Hl. Gertrud von Nivelles"],["g","Hl. Patrick"]],"03-18":[["g","Hl. Cyrill von Jerusalem"]],"03-19":[["H","Hl. Josef, Bräutigam der Gottesmutter"]],"03-23":[["g","Hl. Turibio von Mongrovejo"]],"03-25":[["H","Verkündigung des Herrn"]],"03-26":[["g","Hl. Liudger"]],"04-02":[["g","Hl. Franz von Paola"]],"04-04":[["g","Hl. Isidor von Sevilla"]],"04-05":[["g","Hl. Vinzenz Ferrer"]],"04-07":[["G","Hl. Johannes Baptist de La Salle"]],"04-11":[["G","Hl. Stanislaus"]],"04-13":[["g","Hl. Martin I."]],"04-19":[["g","Hl. Leo IX."],["g","Sel. Marcel Callo"]],"04-21":[["g","Hl. Konrad von Parzham"],["g","Hl. Anselm von Canterbury"]],"04-23":[["g","Hl. Georg"],["g","Hl. Adalbert"]],"04-24":[["g","Hl. Fidelis von Sigmaringen"]],"04-25":[["F","Hl. Markus, Evangelist"]],"04-27":[["g","Hl. Petrus Canisius"]],"04-28":[["g","Hl. Peter Chanel"],["g","Hl. Ludwig Maria Grignion de Montfort"]],"04-29":[["F","Hl. Katharina von Siena"]],"04-30":[["g","Hl. Pius V."]],"05-01":[["g","Hl. Josef der Arbeiter"]],"05-02":[["G","Hl. Athanasius"]],"05-03":[["F","Hl. Philippus und hl. Jakobus, Apostel"]],"05-04":[["g","Hl. Florian und Gefährten"]],"05-05":[["g","Hl. Godehard"]],"05-10":[["g","Hl. Johannes von Avila"]],"05-12":[["g","Hl. Nereus und hl. Achilleus"],["g","Hl. Pankratius"]],"05-13":[["g","Gedenktag Unserer Lieben Frau in Fatima"]],"05-16":[["g","Hl. Johannes Nepomuk"]],"05-18":[["g","Hl. Johannes I."]],"05-20":[["g","Hl. Bernhardin von Siena"]],"05-21":[["g","Hl. Hermann Josef"],["g","Hl. Christophorus Magallanes und Gefährten"]],"05-22":[["g","Hl. Rita von Cascia"]],"05-25":[["g","Hl. Beda der Ehrwürdige"],["g","Hl. Gregor VII."],["g","Hl. Maria Magdalena von Pazzi"]],"05-26":[["G","Hl. Philipp Neri"]],"05-27":[["g","Hl. Augustinus von Canterbury"]],"05-29":[["g","Hl. Paul VI."]],"06-01":[["G","Hl. Justin"]],"06-02":[["g","Hl. Marcellinus und hl. Petrus"]],"06-03":[["G","Hl. Karl Lwanga und Gefährten"]],"06-05":[["G","Hl. Bonifatius"]],"06-06":[["g","Hl. Norbert von Xanten"]],"06-09":[["g","Hl. Ephräm der Syrer"]],"06-11":[["G","Hl. Barnabas, Apostel"]],"06-13":[["G","Hl. Antonius von Padua"]],"06-15":[["g","Hl. Vitus"]],"06-16":[["g","Hl. Benno von Meißen"]],"06-19":[["g","Hl. Romuald"]],"06-21":[["G","Hl. Aloisius Gonzaga"]],"06-22":[["g","Hl. Paulinus von Nola"],["g","Hl. John Fisher und hl. Thomas Morus"]],"06-24":[["H","Geburt des hl. Johannes des Täufers"]],"06-26":[["g","Hl. Josefmaria Escrivá de Balaguer"]],"06-27":[["g","Hl. Hemma von Gurk"],["g","Hl. Cyrill von Alexandrien"]],"06-28":[["G","Hl. Irenäus von Lyon"]],"06-29":[["H","Hl. Petrus und hl. Paulus, Apostel"]],"06-30":[["g","Hl. Otto von Bamberg"],["g","Die ersten heiligen Märtyrer der Stadt Rom"]],"07-02":[["F","Mariä Heimsuchung"]],"07-03":[["F","Hl. Thomas, Apostel"]],"07-04":[["g","Hl. Ulrich von Augsburg"],["g","Hl. Elisabeth von Portugal"]],"07-05":[["g","Hl. Antonius Maria Zaccaria"]],"07-06":[["g","Hl. Maria Goretti"]],"07-07":[["g","Hl. Willibald"]],"07-08":[["g","Hl. Kilian und Gefährten"]],"07-09":[["g","Hl. Augustinus Zhao Rong und Gefährten"]],"07-10":[["g","Hl. Knud, hl. Erich und hl. Olaf"]],"07-11":[["F","Hl. Benedikt von Nursia"]],"07-13":[["g","Hl. Heinrich und hl. Kunigunde"]],"07-14":[["g","Hl. Kamillus von Lellis"]],"07-15":[["G","Hl. Bonaventura"]],"07-16":[["g","Gedenktag Unserer Lieben Frau auf dem Berge Karmel"]],"07-20":[["g","Hl. Margareta von Antiochien"],["g","Hl. Apollinaris"]],"07-21":[["g","Hl. Laurentius von Brindisi"]],"07-22":[["F","Hl. Maria Magdalena"]],"07-23":[["F","Hl. Birgitta von Schweden"]],"07-24":[["g","Hl. Christophorus"],["g","Hl. Scharbel Machluf"]],"07-25":[["F","Hl. Jakobus, Apostel"]],"07-26":[["G","Hl. Joachim und hl. Anna"]],"07-29":[["G","Hl. Marta, hl. Maria und hl. Lazarus"]],"07-30":[["g","Hl. Petrus Chrysologus"]],"07-31":[["G","Hl. Ignatius von Loyola"]],"08-01":[["G","Hl. Alfons Maria von Liguori"]],"08-02":[["g","Hl. Eusebius von Vercelli"],["g","Hl. Petrus Julianus Eymard"]],"08-04":[["G","Hl. Johannes Maria Vianney"]],"08-05":[["g","Weihetag der Basilika Santa Maria Maggiore"]],"08-06":[["F","Verklärung des Herrn"]],"08-07":[["g","Hl. Xystus II. und Gefährten"],["g","Hl. Kajetan"]],"08-08":[["G","Hl. Dominikus"]],"08-09":[["F","Hl. Teresia Benedicta vom Kreuz (Edith Stein)"]],"08-10":[["F","Hl. Laurentius"]],"08-11":[["G","Hl. Klara von Assisi"]],"08-12":[["g","Hl. Johanna Franziska von Chantal"]],"08-13":[["g","Hl. Pontianus und hl. Hippolyt"]],"08-14":[["G","Hl. Maximilian Maria Kolbe"]],"08-15":[["H","Mariä Aufnahme in den Himmel"]],"08-16":[["g","Hl. Stephan von Ungarn"]],"08-19":[["g","Hl. Johannes Eudes"]],"08-20":[["G","Hl. Bernhard von Clairvaux"]],"08-21":[["G","Hl. Pius X."]],"08-22":[["G","Maria Königin"]],"08-23":[["g","Hl. Rosa von Lima"]],"08-24":[["F","Hl. Bartholomäus, Apostel"]],"08-25":[["g","Hl. Ludwig IX."],["g","Hl. Josef von Calasanz"]],"08-27":[["G","Hl. Monika"]],"08-28":[["G","Hl. Augustinus"]],"08-29":[["G","Enthauptung Johannes des Täufers"]],"08-31":[["g","Hl. Paulinus von Trier"]],"09-03":[["G","Hl. Gregor der Große"]],"09-05":[["g","Hl. Teresa von Kalkutta"]],"09-08":[["F","Mariä Geburt"]],"09-09":[["g","Hl. Petrus Claver"]],"09-12":[["g","Mariä Namen"]],"09-13":[["G","Hl. Johannes Chrysostomus"]],"09-14":[["F","Kreuzerhöhung"]],"09-15":[["G","Gedächtnis der Schmerzen Mariens"]],"09-16":[["G","Hl. Kornelius und hl. Cyprian"]],"09-17":[["g","Hl. Robert Bellarmin"],["g","Hl. Hildegard von Bingen"]],"09-18":[["g","Hl. Lambert von Maastricht"]],"09-19":[["g","Hl. Januarius"]],"09-20":[["G","Hl. Andreas Kim Taegon, hl. Paul Chong Hasang und Gefährten"]],"09-21":[["F","Hl. Matthäus, Apostel und Evangelist"]],"09-22":[["g","Hl. Mauritius und Gefährten"]],"09-23":[["G","Hl. Pio von Pietrelcina"]],"09-24":[["g","Hl. Rupert und hl. Virgil"]],"09-25":[["g","Hl. Niklaus von Flüe"]],"09-26":[["g","Hl. Kosmas und hl. Damian"]],"09-27":[["G","Hl. Vinzenz von Paul"]],"09-28":[["g","Hl. Lioba"],["g","Hl. Wenzel"],["g","Hl. Laurentius Ruiz und Gefährten"]],"09-29":[["F","Hl. Michael, hl. Gabriel und hl. Rafael, Erzengel"]],"09-30":[["G","Hl. Hieronymus"]],"10-01":[["G","Hl. Theresia vom Kinde Jesus"]],"10-02":[["G","Heilige Schutzengel"]],"10-04":[["G","Hl. Franz von Assisi"]],"10-05":[["g","Hl. Faustyna Kowalska"]],"10-06":[["g","Hl. Bruno"]],"10-07":[["G","Unsere Liebe Frau vom Rosenkranz"]],"10-09":[["g","Hl. Dionysius und Gefährten"],["g","Hl. Johannes Leonardi"],["g","Hl. John Henry Newman"]],"10-11":[["g","Hl. Johannes XXIII."]],"10-14":[["g","Hl. Kallistus I."]],"10-15":[["G","Hl. Teresa von Ávila"]],"10-16":[["g","Hl. Hedwig von Andechs"],["g","Hl. Margareta Maria Alacoque"],["g","Hl. Gallus"]],"10-17":[["G","Hl. Ignatius von Antiochien"]],"10-18":[["F","Hl. Lukas, Evangelist"]],"10-19":[["g","Hl. Johannes de Brébeuf, hl. Isaak Jogues und Gefährten"],["g","Hl. Paul vom Kreuz"]],"10-20":[["g","Hl. Wendelin"]],"10-21":[["g","Hl. Ursula und Gefährtinnen"]],"10-22":[["g","Hl. Johannes Paul II."]],"10-23":[["g","Hl. Johannes von Capestrano"]],"10-24":[["g","Hl. Antonius Maria Claret"]],"10-28":[["F","Hl. Simon und hl. Judas, Apostel"]],"10-31":[["g","Hl. Wolfgang von Regensburg"]],"11-01":[["H","Allerheiligen"]],"11-02":[["H","Allerseelen"]],"11-03":[["g","Hl. Martin von Porres"],["g","Hl. Hubert"],["g","Hl. Pirmin"],["g","Sel. Rupert Mayer"]],"11-04":[["G","Hl. Karl Borromäus"]],"11-05":[["g","Sel. Bernhard Lichtenberg"]],"11-06":[["g","Hl. Leonhard"]],"11-07":[["g","Hl. Willibrord"]],"11-09":[["F","Weihetag der Lateranbasilika"]],"11-10":[["G","Hl. Leo der Große"]],"11-11":[["G","Hl. Martin von Tours"]],"11-12":[["G","Hl. Josaphat"]],"11-15":[["g","Hl. Albert der Große"],["g","Hl. Leopold III."]],"11-16":[["g","Hl. Margareta von Schottland"]],"11-17":[["g","Hl. Gertrud von Helfta"]],"11-18":[["g","Weihetag der Basiliken St. Peter und St. Paul"]],"11-19":[["G","Hl. Elisabeth von Thüringen"]],"11-20":[["g","Hl. Korbinian"]],"11-21":[["G","Gedenktag Unserer Lieben Frau in Jerusalem"]],"11-22":[["G","Hl. Cäcilia"]],"11-23":[["g","Hl. Klemens I."],["g","Hl. Kolumban"]],"11-24":[["G","Hl. Andreas Dung-Lac und Gefährten"]],"11-25":[["g","Hl. Katharina von Alexandrien"]],"11-26":[["g","Hl. Konrad und hl. Gebhard von Konstanz"]],"11-30":[["F","Hl. Andreas, Apostel"]],"12-02":[["g","Hl. Luzius von Chur"]],"12-03":[["G","Hl. Franz Xaver"]],"12-04":[["g","Hl. Barbara"],["g","Hl. Johannes von Damaskus"],["g","Sel. Adolph Kolping"]],"12-05":[["g","Hl. Anno"]],"12-06":[["g","Hl. Nikolaus"]],"12-07":[["G","Hl. Ambrosius"]],"12-08":[["H","Hochfest der ohne Erbsünde empfangenen Jungfrau und Gottesmutter Maria"]],"12-09":[["g","Hl. Juan Diego Cuauhtlatoatzin"]],"12-10":[["g","Gedenktag Unserer Lieben Frau von Loreto"]],"12-11":[["g","Hl. Damasus I."]],"12-12":[["g","Unsere Liebe Frau von Guadalupe"]],"12-13":[["G","Hl. Luzia"],["g","Hl. Odilia"]],"12-14":[["G","Hl. Johannes vom Kreuz"]],"12-23":[["g","Hl. Johannes von Krakau"]],"12-25":[["H","Geburt des Herrn"]],"12-26":[["F","Hl. Stephanus"]],"12-27":[["F","Hl. Johannes, Apostel und Evangelist"]],"12-28":[["F","Unschuldige Kinder"]],"12-29":[["g","Hl. Thomas Becket"]],"12-31":[["g","Hl. Silvester I."]]},"c62":{"01-01":[["I","Oktavtag von Weihnachten"]],"01-05":[["C","Hl. Telesphorus"]],"01-06":[["I","Erscheinung des Herrn"]],"01-11":[["C","Hl. Hyginus"]],"01-13":[["II","Gedächtnis der Taufe des Herrn"]],"01-14":[["III","Hl. Hilarius"],["C","Hl. Felix von Nola"]],"01-15":[["III","Hl. Paulus der Einsiedler"],["C","Hl. Maurus"]],"01-16":[["III","Hl. Marcellus I."]],"01-17":[["III","Hl. Antonius der Große"]],"01-18":[["C","Hl. Priska"]],"01-19":[["C","Hll. Marius, Martha, Audifax und Abachum"],["C","Hl. Knud"]],"01-20":[["III","Hl. Fabian und hl. Sebastian"]],"01-21":[["III","Hl. Agnes"]],"01-22":[["III","Hl. Vinzenz und hl. Anastasius"]],"01-23":[["III","Hl. Raimund von Peñafort"],["C","Hl. Emerentiana"]],"01-24":[["III","Hl. Timotheus"]],"01-25":[["III","Bekehrung des hl. Paulus"],["C","Hl. Petrus"]],"01-26":[["III","Hl. Polykarp"]],"01-27":[["III","Hl. Johannes Chrysostomus"]],"01-28":[["III","Hl. Petrus Nolascus"],["C","Hl. Agnes"]],"01-29":[["III","Hl. Franz von Sales"]],"01-30":[["III","Hl. Martina"]],"01-31":[["III","Hl. Johannes Bosco"]],"02-01":[["III","Hl. Ignatius von Antiochien"]],"02-02":[["II","Mariä Lichtmess"]],"02-03":[["C","Hl. Blasius"]],"02-04":[["III","Hl. Andreas Corsini"]],"02-05":[["III","Hl. Agatha"]],"02-06":[["III","Hl. Titus"],["C","Hl. Dorothea"]],"02-07":[["III","Hl. Romuald"]],"02-08":[["III","Hl. Johannes von Matha"]],"02-09":[["III","Hl. Cyrill von Alexandrien"],["C","Hl. Apollonia"]],"02-10":[["III","Hl. Scholastika"]],"02-11":[["III","Erscheinung der Unbefleckten Jungfrau in Lourdes"]],"02-12":[["III","Hll. Sieben Gründer des Servitenordens"]],"02-14":[["C","Hl. Valentin"]],"02-15":[["C","Hl. Faustinus und hl. Jovita"]],"02-18":[["C","Hl. Simeon"]],"02-22":[["II","Kathedra Petri"],["C","Hl. Paulus"]],"02-23":[["III","Hl. Petrus Damiani"]],"02-24":[["II","Hl. Matthias, Apostel"]],"02-27":[["III","Hl. Gabriel von der schmerzhaften Muttergottes"]],"03-04":[["III","Hl. Kasimir"],["C","Hl. Lucius I."]],"03-06":[["III","Hl. Perpetua und hl. Felizitas"]],"03-07":[["III","Hl. Thomas von Aquin"]],"03-08":[["III","Hl. Johannes von Gott"]],"03-09":[["III","Hl. Franziska von Rom"]],"03-10":[["III","Hll. Vierzig Märtyrer"]],"03-12":[["III","Hl. Gregor der Große"]],"03-17":[["III","Hl. Patrick"]],"03-18":[["III","Hl. Cyrill von Jerusalem"]],"03-19":[["I","Hl. Josef, Bräutigam der Gottesmutter"]],"03-21":[["III","Hl. Benedikt"]],"03-24":[["III","Hl. Erzengel Gabriel"]],"03-25":[["I","Mariä Verkündigung"]],"03-27":[["III","Hl. Johannes von Damaskus"]],"03-28":[["III","Hl. Johannes von Capestrano"]],"04-02":[["III","Hl. Franz von Paola"]],"04-04":[["III","Hl. Isidor"]],"04-05":[["III","Hl. Vinzenz Ferrer"]],"04-11":[["III","Hl. Leo der Große"]],"04-13":[["III","Hl. Hermenegild"]],"04-14":[["III","Hl. Justin"],["C","Hll. Tiburtius, Valerian und Maximus"]],"04-17":[["C","Hl. Anicetus"]],"04-21":[["III","Hl. Anselm"]],"04-22":[["III","Hl. Soter und hl. Cajus"]],"04-23":[["C","Hl. Georg"]],"04-24":[["III","Hl. Fidelis von Sigmaringen"]],"04-25":[["II","Hl. Markus, Evangelist"]],"04-26":[["III","Hl. Kletus und hl. Marcellinus"]],"04-27":[["III","Hl. Petrus Canisius"]],"04-28":[["III","Hl. Paul vom Kreuz"]],"04-29":[["III","Hl. Petrus von Verona"]],"04-30":[["III","Hl. Katharina von Siena"]],"05-01":[["I","Hl. Josef der Arbeiter"]],"05-02":[["III","Hl. Athanasius"]],"05-03":[["C","Hll. Alexander, Eventius und Theodul"],["C","Hl. Juvenal"]],"05-04":[["III","Hl. Monika"]],"05-05":[["III","Hl. Pius V."]],"05-07":[["III","Hl. Stanislaus"]],"05-09":[["III","Hl. Gregor von Nazianz"]],"05-10":[["III","Hl. Antoninus"],["C","Hl. Gordian und hl. Epimachus"]],"05-11":[["II","Hl. Philippus und hl. Jakobus, Apostel"]],"05-12":[["III","Hll. Nereus, Achilleus, Domitilla und Pankratius"]],"05-13":[["III","Hl. Robert Bellarmin"]],"05-14":[["C","Hl. Bonifatius von Tarsus"]],"05-15":[["III","Hl. Johannes Baptist de La Salle"]],"05-16":[["III","Hl. Ubald"]],"05-17":[["III","Hl. Paschalis Baylon"]],"05-18":[["III","Hl. Venantius"]],"05-19":[["III","Hl. Petrus Cölestin"],["C","Hl. Pudentiana"]],"05-20":[["III","Hl. Bernhardin von Siena"]],"05-25":[["III","Hl. Gregor VII."],["C","Hl. Urban I."]],"05-26":[["III","Hl. Philipp Neri"],["C","Hl. Eleutherius"]],"05-27":[["III","Hl. Beda der Ehrwürdige"],["C","Hl. Johannes I."]],"05-28":[["III","Hl. Augustinus von Canterbury"]],"05-29":[["III","Hl. Maria Magdalena von Pazzi"]],"05-30":[["C","Hl. Felix I."]],"05-31":[["II","Maria Königin"],["C","Hl. Petronilla"]],"06-01":[["III","Hl. Angela Merici"]],"06-02":[["C","Hll. Marcellinus, Petrus und Erasmus"]],"06-04":[["III","Hl. Franz Caracciolo"]],"06-05":[["III","Hl. Bonifatius"]],"06-06":[["III","Hl. Norbert"]],"06-09":[["C","Hl. Primus und hl. Felicianus"]],"06-10":[["III","Hl. Margareta von Schottland"]],"06-11":[["III","Hl. Barnabas, Apostel"]],"06-12":[["III","Hl. Johannes von Sahagún"],["C","Hll. Basilides, Cyrinus, Nabor und Nazarius"]],"06-13":[["III","Hl. Antonius von Padua"]],"06-14":[["III","Hl. Basilius der Große"]],"06-15":[["C","Hll. Vitus, Modestus und Crescentia"]],"06-17":[["III","Hl. Gregor Barbarigo"]],"06-18":[["III","Hl. Ephräm der Syrer"],["C","Hl. Markus und hl. Marcellianus"]],"06-19":[["III","Hl. Juliana Falconieri"],["C","Hl. Gervasius und hl. Protasius"]],"06-20":[["C","Hl. Silverius"]],"06-21":[["III","Hl. Aloisius Gonzaga"]],"06-22":[["III","Hl. Paulinus von Nola"]],"06-23":[["II","Vigil von Johannes dem Täufer"]],"06-24":[["I","Geburt des hl. Johannes des Täufers"]],"06-25":[["III","Hl. Wilhelm von Vercelli"]],"06-26":[["III","Hl. Johannes und hl. Paulus"]],"06-28":[["II","Vigil von Petrus und Paulus"]],"06-29":[["I","Hl. Petrus und hl. Paulus, Apostel"]],"06-30":[["III","Gedächtnis des hl. Paulus"]],"07-01":[["I","Kostbares Blut unseres Herrn Jesus Christus"]],"07-02":[["II","Mariä Heimsuchung"],["C","Hl. Processus und hl. Martinian"]],"07-03":[["III","Hl. Irenäus"]],"07-05":[["III","Hl. Antonius Maria Zaccaria"]],"07-07":[["III","Hl. Cyrill und hl. Methodius"]],"07-08":[["III","Hl. Elisabeth von Portugal"]],"07-10":[["III","Hll. Sieben Brüder"],["C","Hl. Rufina und hl. Secunda"]],"07-11":[["C","Hl. Pius I."]],"07-12":[["III","Hl. Johannes Gualbertus"],["C","Hl. Nabor und hl. Felix"]],"07-14":[["III","Hl. Bonaventura"]],"07-15":[["III","Hl. Heinrich II."]],"07-16":[["C","Unsere Liebe Frau auf dem Berge Karmel"]],"07-17":[["C","Hl. Alexius"]],"07-18":[["III","Hl. Kamillus von Lellis"],["C","Hl. Symphorosa und ihre sieben Söhne"]],"07-19":[["III","Hl. Vinzenz von Paul"]],"07-20":[["III","Hl. Hieronymus Ämiliani"],["C","Hl. Margareta"]],"07-21":[["III","Hl. Laurentius von Brindisi"]],"07-22":[["III","Hl. Maria Magdalena"]],"07-23":[["III","Hl. Apollinaris"]],"07-24":[["C","Hl. Christina"]],"07-25":[["II","Hl. Jakobus, Apostel"]],"07-26":[["II","Hl. Anna"]],"07-27":[["C","Hl. Pantaleon"]],"07-28":[["III","Hll. Nazarius, Celsus, Viktor I. und Innozenz I."]],"07-29":[["III","Hl. Marta"]],"07-30":[["C","Hl. Abdon und hl. Sennen"]],"07-31":[["III","Hl. Ignatius von Loyola"]],"08-01":[["C","Hll. Makkabäische Brüder"]],"08-02":[["III","Hl. Alfons Maria von Liguori"],["C","Hl. Stephan I."]],"08-04":[["III","Hl. Dominikus"]],"08-05":[["III","Weihe der Kirche Maria Schnee"]],"08-06":[["II","Verklärung des Herrn"],["C","Hll. Xystus II., Felicissimus und Agapitus"]],"08-07":[["III","Hl. Kajetan"],["C","Hl. Donatus"]],"08-08":[["III","Hl. Johannes Maria Vianney"],["C","Hll. Cyriakus, Largus und Smaragdus"]],"08-09":[["III","Vigil des hl. Laurentius"],["C","Hl. Romanus"]],"08-10":[["II","Hl. Laurentius"]],"08-11":[["C","Hl. Tiburtius und hl. Susanna"]],"08-12":[["III","Hl. Klara"]],"08-13":[["C","Hl. Hippolyt und hl. Cassian"]],"08-14":[["II","Vigil von Mariä Himmelfahrt"],["C","Hl. Eusebius"]],"08-15":[["I","Mariä Himmelfahrt"]],"08-16":[["II","Hl. Joachim"]],"08-17":[["III","Hl. Hyazinth"]],"08-18":[["C","Hl. Agapitus"]],"08-19":[["III","Hl. Johannes Eudes"]],"08-20":[["III","Hl. Bernhard von Clairvaux"]],"08-21":[["III","Hl. Johanna Franziska von Chantal"]],"08-22":[["II","Unbeflecktes Herz Mariä"],["C","Hl. Timotheus und Gefährten"]],"08-23":[["III","Hl. Philippus Benitius"]],"08-24":[["II","Hl. Bartholomäus, Apostel"]],"08-25":[["III","Hl. Ludwig IX."]],"08-26":[["C","Hl. Zephyrinus"]],"08-27":[["III","Hl. Josef von Calasanz"]],"08-28":[["III","Hl. Augustinus"],["C","Hl. Hermes"]],"08-29":[["III","Enthauptung Johannes des Täufers"],["C","Hl. Sabina"]],"08-30":[["III","Hl. Rosa von Lima"],["C","Hl. Felix und hl. Adauctus"]],"08-31":[["III","Hl. Raimund Nonnatus"]],"09-01":[["C","Hl. Ägidius"],["C","Hll. Zwölf Brüder"]],"09-02":[["III","Hl. Stephan von Ungarn"]],"09-03":[["III","Hl. Pius X."]],"09-05":[["III","Hl. Laurentius Justinianus"]],"09-08":[["II","Mariä Geburt"],["C","Hl. Hadrian"]],"09-09":[["C","Hl. Gorgonius"]],"09-10":[["III","Hl. Nikolaus von Tolentino"]],"09-11":[["C","Hl. Protus und hl. Hyazinth"]],"09-12":[["III","Mariä Namen"]],"09-14":[["II","Kreuzerhöhung"]],"09-15":[["II","Sieben Schmerzen Mariens"],["C","Hl. Nikomedes"]],"09-16":[["III","Hl. Kornelius und hl. Cyprian"],["C","Hll. Euphemia, Lucia und Geminianus"]],"09-17":[["C","Wundmale des hl. Franziskus"]],"09-18":[["III","Hl. Josef von Copertino"]],"09-19":[["III","Hl. Januarius und Gefährten"]],"09-20":[["C","Hl. Eustachius und Gefährten"]],"09-21":[["II","Hl. Matthäus, Apostel und Evangelist"]],"09-22":[["III","Hl. Thomas von Villanova"],["C","Hl. Mauritius und Gefährten"]],"09-23":[["III","Hl. Linus"],["C","Hl. Thekla"]],"09-24":[["C","Unsere Liebe Frau vom Loskauf der Gefangenen"]],"09-26":[["C","Hl. Cyprian und hl. Justina"]],"09-27":[["III","Hl. Kosmas und hl. Damian"]],"09-28":[["III","Hl. Wenzel"]],"09-29":[["I","Weihe der Kirche des hl. Erzengels Michael"]],"09-30":[["III","Hl. Hieronymus"]],"10-01":[["C","Hl. Remigius"]],"10-02":[["III","Heilige Schutzengel"]],"10-03":[["III","Hl. Theresia vom Kinde Jesus"]],"10-04":[["III","Hl. Franz von Assisi"]],"10-05":[["C","Hl. Placidus und Gefährten"]],"10-06":[["III","Hl. Bruno"]],"10-07":[["II","Unsere Liebe Frau vom Rosenkranz"],["C","Hl. Markus"]],"10-08":[["III","Hl. Birgitta"],["C","Hll. Sergius, Bacchus, Marcellus und Apuleius"]],"10-09":[["III","Hl. Johannes Leonardi"],["C","Hll. Dionysius, Rustikus und Eleutherius"]],"10-10":[["III","Hl. Franz Borgia"]],"10-11":[["II","Mutterschaft Mariens"]],"10-13":[["III","Hl. Eduard der Bekenner"]],"10-14":[["III","Hl. Kallistus I."]],"10-15":[["III","Hl. Teresa von Ávila"]],"10-16":[["III","Hl. Hedwig"]],"10-17":[["III","Hl. Margareta Maria Alacoque"]],"10-18":[["II","Hl. Lukas, Evangelist"]],"10-19":[["III","Hl. Petrus von Alcantara"]],"10-20":[["III","Hl. Johannes von Krakau"]],"10-21":[["C","Hl. Hilarion"],["C","Hl. Ursula und Gefährtinnen"]],"10-23":[["III","Hl. Antonius Maria Claret"]],"10-24":[["III","Hl. Erzengel Raphael"]],"10-25":[["C","Hl. Chrysanthus und hl. Daria"]],"10-26":[["C","Hl. Evaristus"]],"10-28":[["II","Hl. Simon und hl. Judas, Apostel"]],"11-01":[["I","Allerheiligen"]],"11-02":[["I","Allerseelen"]],"11-04":[["III","Hl. Karl Borromäus"],["C","Hl. Vitalis und hl. Agricola"]],"11-08":[["C","Hll. Vier Gekrönte"]],"11-09":[["II","Weihe der Lateranbasilika"],["C","Hl. Theodor"]],"11-10":[["III","Hl. Andreas Avellino"],["C","Hll. Tryphon, Respicius und Nympha"]],"11-11":[["III","Hl. Martin von Tours"],["C","Hl. Menas"]],"11-12":[["III","Hl. Martin I."]],"11-13":[["III","Hl. Didakus"]],"11-14":[["III","Hl. Josaphat"]],"11-15":[["III","Hl. Albert der Große"]],"11-16":[["III","Hl. Gertrud"]],"11-17":[["III","Hl. Gregor der Wundertäter"]],"11-18":[["III","Weihe der Basiliken St. Peter und St. Paul"]],"11-19":[["III","Hl. Elisabeth von Thüringen"],["C","Hl. Pontianus"]],"11-20":[["III","Hl. Felix von Valois"]],"11-21":[["III","Mariä Opferung"]],"11-22":[["III","Hl. Cäcilia"]],"11-23":[["III","Hl. Klemens I."],["C","Hl. Felizitas"]],"11-24":[["III","Hl. Johannes vom Kreuz"],["C","Hl. Chrysogonus"]],"11-25":[["III","Hl. Katharina von Alexandrien"]],"11-26":[["III","Hl. Silvester Gozzolini"],["C","Hl. Petrus von Alexandrien"]],"11-29":[["C","Hl. Saturninus"]],"11-30":[["II","Hl. Andreas, Apostel"]],"12-02":[["III","Hl. Bibiana"]],"12-03":[["III","Hl. Franz Xaver"]],"12-04":[["III","Hl. Petrus Chrysologus"],["C","Hl. Barbara"]],"12-05":[["C","Hl. Sabbas"]],"12-06":[["III","Hl. Nikolaus"]],"12-07":[["III","Hl. Ambrosius"]],"12-08":[["I","Unbefleckte Empfängnis Mariens"]],"12-10":[["C","Hl. Melchiades"]],"12-11":[["III","Hl. Damasus I."]],"12-13":[["III","Hl. Luzia"]],"12-16":[["III","Hl. Eusebius von Vercelli"]],"12-21":[["II","Hl. Thomas, Apostel"]],"12-24":[["I","Heiliger Abend (Vigil von Weihnachten)"]],"12-25":[["I","Geburt des Herrn"]],"12-26":[["II","Hl. Stephanus"]],"12-27":[["II","Hl. Johannes, Apostel und Evangelist"]],"12-28":[["II","Unschuldige Kinder"]],"12-29":[["II","Tag in der Weihnachtsoktav"],["C","Hl. Thomas Becket"]],"12-30":[["II","Tag in der Weihnachtsoktav"]],"12-31":[["II","Tag in der Weihnachtsoktav"],["C","Hl. Silvester I."]]}};
 function pron(src, style) {
   var ACC = '́';
   var s = src.normalize('NFD');
@@ -982,7 +1072,46 @@ function litDayName(date) {
 // und das Verzeichnis der liturgischen Tage nach ihrer Rangordnung
 // (DBK, Arbeitshilfen Nr. 77, Die Messfeier – Dokumentensammlung, 2015).
 // Kleinere Zahl = höherer Rang (1 bis 13 wie im Verzeichnis).
+// Kalender von 1962: Sonntage und bewegliche Feste (Rubriken von 1960)
+function lit62(d) {
+  d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var DAY = 86400000, y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), sun = d.getDay() === 0;
+  var diff = function (a, b) { return Math.round((a - b) / DAY); };
+  var add = function (a, n) { return new Date(a.getFullYear(), a.getMonth(), a.getDate() + n); };
+  var E = easterDate(y), e = diff(d, E);
+  var c = new Date(y, 11, 25), adv = add(c, -((c.getDay() || 7) + 21));
+  var r = function (name, cls, isSun) { return { name: name, cls: cls, sun: !!isSun }; };
+  // bewegliche Feste an Wochentagen
+  var MOV = { '-46': ['Aschermittwoch', 'I'], '-3': ['Gründonnerstag', 'I'], '-2': ['Karfreitag', 'I'], '-1': ['Karsamstag', 'I'],
+    '1': ['Ostermontag', 'I'], '2': ['Osterdienstag', 'I'], '39': ['Christi Himmelfahrt', 'I'], '50': ['Pfingstmontag', 'I'],
+    '51': ['Pfingstdienstag', 'I'], '60': ['Fronleichnam', 'I'], '68': ['Heiligstes Herz Jesu', 'I'] };
+  if (!sun) {
+    if (MOV[String(e)]) return r(MOV[String(e)][0], MOV[String(e)][1], false);
+    if (m === 0 && dd === 2) { var j = new Date(y, 0, 2); var hasSun = false; for (var q = 2; q <= 5; q++) if (new Date(y, 0, q).getDay() === 0) hasSun = true; if (!hasSun) return r('Fest des heiligsten Namens Jesu', 'II', false); }
+    return null;
+  }
+  if (d >= adv && d < c) return r((Math.floor(diff(d, adv) / 7) + 1) + '. Adventssonntag', 'I', true);
+  if (m === 11 && dd > 25) return r('Sonntag in der Weihnachtsoktav', 'II', true);
+  if (m === 0 && dd >= 2 && dd <= 5) return r('Fest des heiligsten Namens Jesu', 'II', true);
+  if (m === 0 && dd >= 7 && dd <= 13) return r('Fest der Heiligen Familie', 'II', true);
+  if (m === 9 && dd >= 25) return r('Christkönigsfest', 'I', true);
+  var NAMED = { '-63': ['Sonntag Septuagesima', 'II'], '-56': ['Sonntag Sexagesima', 'II'], '-49': ['Sonntag Quinquagesima', 'II'],
+    '-14': ['Passionssonntag', 'I'], '-7': ['Palmsonntag', 'I'], '0': ['Ostersonntag', 'I'], '7': ['Weißer Sonntag', 'I'],
+    '42': ['Sonntag nach Christi Himmelfahrt', 'II'], '49': ['Pfingstsonntag', 'I'], '56': ['Dreifaltigkeitssonntag', 'I'] };
+  if (NAMED[String(e)]) return r(NAMED[String(e)][0], NAMED[String(e)][1], true);
+  if (e >= -42 && e <= -21) return r(((e + 42) / 7 + 1) + '. Fastensonntag', 'I', true);
+  if (e >= 14 && e <= 35) return r((e / 7 + 1) + '. Sonntag nach Ostern', 'II', true);
+  if (e < -63) {
+    var hf = new Date(y, 0, 7); while (hf.getDay() !== 0) hf = add(hf, 1);
+    return r((Math.round(diff(d, hf) / 7) + 1) + '. Sonntag nach Erscheinung', 'II', true);
+  }
+  var n = Math.round(diff(d, add(E, 49)) / 7);
+  if (diff(adv, d) === 7) n = 24;
+  else if (n >= 24) return r('Nachgeholter Sonntag nach Erscheinung', 'II', true);
+  return r(n + '. Sonntag nach Pfingsten', 'II', true);
+}
 function litTemporale(d) {
+  d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   var DAY = 86400000, y = d.getFullYear();
   var diff = function (a, b) { return Math.round((a - b) / DAY); };
   var add = function (a, n) { return new Date(a.getFullYear(), a.getMonth(), a.getDate() + n); };
@@ -1021,6 +1150,7 @@ function litTemporale(d) {
   return r(13, 'Wochentag');
 }
 function litDay(d, saints) {
+  d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   var DAY = 86400000, y = d.getFullYear();
   var add = function (a, n) { return new Date(a.getFullYear(), a.getMonth(), a.getDate() + n); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1132,8 +1262,8 @@ class Component extends DCLogic {
     var litOn = S.lit !== undefined ? S.lit : (this.props.liturgischeFarbe ?? false);
     var pronOn = langSel === 'la+';
     var pronStyle = S.pronStyle || (this.props.ausspracheStil ?? 'ro');
-    var LIT = { jahreskreis: 'gruen', weihnachtszeit: 'weiss', osterzeit: 'weiss' };
-    var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'] };
+    var LIT = { jahreskreis: 'gruen', weihnachtszeit: 'weiss', osterzeit: 'weiss', advent: 'violett', fastenzeit: 'violett', triduum: 'rot' };
+    var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'], violett: ['#5E3A78', '#5E3A78', '#C2A5DB', '#6A4386'] };
     var A = ACCENTS[litOn ? (LIT[season] || 'gruen') : 'rot'];
     var c = dark
       ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', gold: '#D4B061', trackOff: '#5A544B', accentText: A[2], accentFill: A[3] }
@@ -1157,7 +1287,7 @@ class Component extends DCLogic {
         modeBetr: 'Betrachtung',
         hintBetr: 'Still: nur die Geheimnisse mit ihren Bildern und Perlen zum Zählen, ohne Gebetstexte.',
         hintAnf: 'Geführt: alle Gebete im vollen Wortlaut, mit Hinweisen zu jedem Schritt.',
-        hintFort: 'Kompakt: alle Gebete im Wortlaut, ohne Erklärungen.',
+        hintFort: 'Kompakt: die Gebete ohne Erklärungen, beim Ave nur Name und Einschub.',
         saintHeading: 'Heiliger des Tages',
         allHeading: 'Alle Geheimnisse',
         todayTag: 'Heute'
@@ -1237,6 +1367,18 @@ class Component extends DCLogic {
       var key = pad(m + 1) + '-' + pad(d);
       if (cal62) {
         var list = SAINTS.c62[key];
+        var mv = lit62(new Date(new Date().getFullYear(), m, d));
+        if (mv) {
+          var fixed = (list || []).slice().sort(function (a, b) { return ORDER[a[0]] - ORDER[b[0]]; });
+          var fixedTop = fixed[0];
+          var mvLabel = mv.sun ? 'Sonntag ' + mv.cls + '. Klasse' : RANK_62[mv.cls];
+          if (fixedTop && fixedTop[0] === 'I' && mv.cls !== 'I') {
+            var rest = [mv.name].concat(fixed.slice(1).map(function (e) { return e[1]; }));
+            return { name: fixedTop[1], rank: RANK_62.I, hasOthers: true, others: rest.join(', ') };
+          }
+          var comm = fixed.map(function (e) { return e[1] + ' (Kommemoration)'; });
+          return { name: mv.name, rank: mvLabel, hasOthers: comm.length > 0, others: comm.join(', ') };
+        }
         if (list && list.length) {
           var sorted = list.slice().sort(function (a, b) { return ORDER[a[0]] - ORDER[b[0]]; });
           var others = sorted.slice(1).map(function (e) { return e[1]; });
@@ -1274,13 +1416,27 @@ class Component extends DCLogic {
     if (this.props.season === 'osterzeit') { var ed = easterDate(now.getFullYear()); hd = new Date(ed.getFullYear(), ed.getMonth(), ed.getDate() + 19); }
     var dateLabel = daysDe[hd.getDay()] + ', ' + hd.getDate() + '. ' + monthsDe[hd.getMonth()];
     var litDayLabel = litTemporale(hd).name;
+    if (!cal62) { var hdInfo = litDay(hd, SAINTS.reg); if (hdInfo.rank === 'Hochfest' || hdInfo.rank === 'Fest') litDayLabel = hdInfo.name; }
 
     var SEASONS = {
       jahreskreis: { color: '#2E6B3C', de: 'Zeit im Jahreskreis', la: 'Tempus per annum', ph: '[Platzhalter: Zeit im Jahreskreis]' },
       weihnachtszeit: { color: '#8A6417', de: 'Weihnachtszeit', la: 'Tempus Nativitatis', ph: '[Platzhalter: Weihnachtszeit]' },
-      osterzeit: { color: '#8A6417', de: 'Osterzeit', la: 'Tempus Paschale', ph: '[Platzhalter: Osterzeit]' }
+      osterzeit: { color: '#8A6417', de: 'Osterzeit', la: 'Tempus Paschale', ph: '[Platzhalter: Osterzeit]' },
+      advent: { color: '#5E3A78', de: 'Advent', la: 'Tempus Adventus', ph: '[Platzhalter: Advent]' },
+      fastenzeit: { color: '#5E3A78', de: 'Fastenzeit', la: 'Tempus Quadragesimae', ph: '[Platzhalter: Fastenzeit]' },
+      triduum: { color: '#9E2A20', de: 'Österliches Triduum', la: 'Triduum Paschale', ph: '[Platzhalter: Österliches Triduum]' }
     };
     var s = SEASONS[season] || SEASONS.jahreskreis;
+
+    // Angefangenes Gebet von heute (wird bis Mitternacht gemerkt)
+    var resume = null;
+    try {
+      var gs = JSON.parse(window.localStorage.getItem('rosenkranz.v1.Gebetsstand') || 'null');
+      var pd = function (n) { return (n < 10 ? '0' : '') + n; };
+      var todayStr = now.getFullYear() + '-' + pd(now.getMonth() + 1) + '-' + pd(now.getDate());
+      var hasCounts = gs && gs.counts && Object.keys(gs.counts).some(function (k) { return gs.counts[k] > 0; });
+      if (gs && gs.datum === todayStr && gs.m === sel && !gs.last && (gs.step > 0 || hasCounts)) resume = gs;
+    } catch (e) {}
 
     var heroData = M[sel][lang];
     var title = heroData.title;
@@ -1371,10 +1527,51 @@ class Component extends DCLogic {
     var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
     var hv = HERO[sel][doy % 3];
 
+    var menue = (this.props.aufbau ?? 'ausfuehrlich') === 'menue';
+    // Menü-Startseite: je Rosenkranz das schönste Bild, passend zu den Geheimnissen des Tages
+    var MENU_IMG = {
+      gaudiosa: ['img/freud-1-a.jpg', 'Fra Angelico, Verkündigung'],
+      luminosa: ['img/licht-1-a.jpg', 'Piero della Francesca, Taufe Christi'],
+      dolorosa: ['img/schmerz-4-a.jpg', 'El Greco, Christus trägt das Kreuz'],
+      gloriosa: ['img/glor-1-b.jpg', 'Matthias Grünewald, Auferstehung (Isenheimer Altar)']
+    };
+    var mi = MENU_IMG[todayKey] || MENU_IMG.gaudiosa;
+    var view = S.view || (this.props.menueansicht ?? 'start');
+    var menuRk = menue && view === 'rosenkranz', menuHome = menue && !menuRk;
+    var ICON = {
+      rosary: 'M8.04 12.41a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M6.15 9.81a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M6.15 6.59a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M8.04 3.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M11.10 3.00a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M14.16 3.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M16.05 6.59a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M16.05 9.81a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M14.16 12.41a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M12 13.4v2.2M12 16.6v5.4M9.6 18.6h4.8',
+      book: 'M4 5.5c2.5-1.2 5.5-1.2 8 0v14c-2.5-1.2-5.5-1.2-8 0zM12 5.5c2.5-1.2 5.5-1.2 8 0v14c-2.5-1.2-5.5-1.2-8 0z',
+      sliders: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
+      info: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 11v6M12 7.5v.5'
+    };
+    var todaySetName = M[todayKey] ? M[todayKey].de.title : '';
+    var menuItems = [
+      { key: 'rk', title: 'Rosenkranz', icon: ICON.rosary, primary: true,
+        desc: resume ? 'Weiter bei: ' + resume.where : 'Heute: ' + todaySetName,
+        go: function () { try { window.scrollTo(0, 0); } catch (e) {} self.setState({ view: 'rosenkranz' }); } },
+      { key: 'gebete', title: 'Gebete', icon: ICON.book, desc: 'Alle Texte auf Deutsch und Latein, mit Aussprachehilfe',
+        href: 'Gebete-Zweisprachig.dc.html', go: null },
+      { key: 'einst', title: 'Einstellungen', icon: ICON.sliders, desc: 'Sprache, Modus, Erscheinungsbild, Perlenzähler',
+        go: function () { self.setState({ settings: true }); } },
+      { key: 'imp', title: 'Impressum', icon: ICON.info, desc: 'Impressum und Datenschutz',
+        go: function () { self.setState({ legal: true }); } }
+    ].map(function (n) {
+      return Object.assign(n, {
+        isLink: !!n.href, isButton: !n.href,
+        bg: n.primary ? c.accentFill : c.card, border: n.primary ? c.accentFill : c.rule, fg: n.primary ? '#FFFFFF' : c.ink,
+        sub: n.primary ? 'rgba(255,255,255,0.85)' : c.muted, arrow: n.primary ? '#FFFFFF' : c.accentText,
+        iconBg: n.primary ? 'rgba(255,255,255,0.16)' : c.paper, iconFg: n.primary ? '#FFFFFF' : c.accentText
+      });
+    });
+
     return {
       c: c,
       prayerOpen: !!S.prayer,
       openPrayer: function () { RK_NAV.go('gebet'); self.setState({ prayer: true }); },
+      startLabel: resume ? 'Rosenkranz fortsetzen' : t.start,
+      hasResume: !!resume,
+      resumeWhere: resume ? resume.where : '',
+      restartPrayer: function () { try { window.localStorage.removeItem('rosenkranz.v1.Gebetsstand'); } catch (e) {} RK_NAV.go('gebet'); self.setState({ prayer: true }); },
       closePrayer: function () { RK_NAV.leave('gebet'); self.setState({ prayer: false }); },
       mode: mode, sel: sel, themePref: themePref, litOn: litOn, season: season,
       pronAttr: pronOn ? pronStyle : 'aus',
@@ -1393,6 +1590,15 @@ class Component extends DCLogic {
       monthLabel: monthsCal[calMonth] + ' ' + year,
       monthDays: monthDays,
       calSourceLabel: cal62 ? 'Kalender von 1962' : 'Regionalkalender für das deutsche Sprachgebiet',
+      // Aufbau: ausführlich (alles auf einer Seite) oder Menü (Startseite mit Tagesheiligem und vier Einträgen)
+      full: !menue, menuHome: menuHome, menuRk: menuRk, notMenuRk: !menuRk,
+      showControls: !menue || menuRk, showDate: !menuRk, showRosary: !menue || menuRk, showSaint: !menuRk,
+      menuBack: function () { try { window.scrollTo(0, 0); } catch (e) {} self.setState({ view: 'start' }); },
+      canvasLegal: menue && !!S.legal,
+      closeCanvasLegal: function () { self.setState({ legal: false }); },
+      menu: menuItems,
+      menuImg: { src: mi[0], alt: mi[1] },
+      saintHeading: menue ? 'Heute' : t.saintHeading,
       settingsOpen: !!S.settings,
       openSettings: function () { self.setState({ settings: true }); },
       closeSettings: function () { self.setState({ settings: false }); },
