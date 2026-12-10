@@ -464,7 +464,7 @@ class Component extends DCLogic {
       : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', accentText: AC[0], accentFill: AC[1] };
     var hasClose = typeof P.onClose === 'function';
     // Beim Blättern den Textbereich wieder nach oben setzen
-    var toTop = function () { try { var el = document.querySelector('[data-gebet-main]'); if (el) el.scrollTop = 0; } catch (e) {} };
+    var toTop = function () { try { var el = document.querySelector('[data-gebet-main]'); if (el) el.scrollTop = 0; var eb = document.querySelector('[data-gebet-body]'); if (eb) eb.scrollTop = 0; } catch (e) {} };
 
     var now = new Date();
     var todayKey = ['gloriosa', 'gaudiosa', 'dolorosa', 'gloriosa', 'luminosa', 'dolorosa', 'gaudiosa'][now.getDay()];
@@ -696,6 +696,7 @@ class Component extends DCLogic {
       next: function () { toTop(); self.setState({ step: Math.min(N - 1, i + 1) }); },
       nextLabel: betr ? 'Nächstes Geheimnis' : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
       rootW: P.vollbild ? 'min(100vw, 480px)' : '390px',
+      layoutCls: P.vollbild ? (key ? 'rk-gb rk-gb-img' : 'rk-gb') : '',
       rootH: P.vollbild ? '100%' : '844px',
       notLast: i < N - 1, isLast: i === N - 1,
       hasClose: hasClose, noClose: !hasClose,
@@ -764,6 +765,9 @@ function plain(src) { return src.normalize('NFD').replace(/[́̈]/g, '').normali
 
 // Gebete zweisprachig: jedes Paar ist eine Sinneinheit [Deutsch, Latein].
 // Latein mit Betonungszeichen (für die Aussprachehilfe); angezeigt wird ohne Zeichen.
+// GEBETBIBEL:start (Einheitsübersetzung 2016, erzeugt mit make_gebetbibel.py)
+var BIBEL_GEBET = {"kreuz": {"note": "Die Worte nehmen den Auftrag Jesu auf, alle Völker auf den Namen des Vaters und des Sohnes und des Heiligen Geistes zu taufen.", "t": "Kreuzzeichen", "bl": [{"b": "Matthäus", "r": "Mt 28,19", "v": [[19, "Darum geht und macht alle Völker zu meinen Jüngern; tauft sie auf den Namen des Vaters und des Sohnes und des Heiligen Geistes", 1]]}]}, "credo": {"note": "Das Glaubensbekenntnis fasst die Botschaft der ganzen Heiligen Schrift zusammen. Eine einzelne Bibelstelle als Vorlage gibt es nicht."}, "pater": {"note": "Das Gebet, das Jesus selbst seine Jünger gelehrt hat. Matthäus und Lukas überliefern es in zwei Fassungen.", "t": "Vaterunser", "bl": [{"b": "Matthäus", "r": "Mt 6,9-13", "v": [[9, "So sollt ihr beten: Unser Vater im Himmel,\ngeheiligt werde dein Name,", 1], [10, "dein Reich komme,\ndein Wille geschehe\nwie im Himmel, so auf der Erde.", 1], [11, "Gib uns heute das Brot, das wir brauchen!", 1], [12, "Und erlass uns unsere Schulden,\nwie auch wir sie unseren Schuldnern erlassen haben!", 1], [13, "Und führe uns nicht in Versuchung,\nsondern rette uns vor dem Bösen!", 1]]}, {"b": "Lukas", "r": "Lk 11,2-4", "v": [[2, "Da sagte er zu ihnen: Wenn ihr betet, so sprecht: Vater, geheiligt werde dein Name.\nDein Reich komme.", 1], [3, "Gib uns täglich das Brot, das wir brauchen!", 1], [4, "Und erlass uns unsere Sünden;\ndenn auch wir erlassen jedem, was er uns schuldig ist.\nUnd führe uns nicht in Versuchung!", 1]]}]}, "ave": {"note": "Der erste Teil verbindet den Gruß des Engels Gabriel mit dem Gruß Elisabets. Der zweite Teil, „Heilige Maria, Mutter Gottes“, ist ein Bittgebet der Kirche.", "t": "Ave Maria", "bl": [{"b": "Gruß des Engels", "r": "Lk 1,26-38", "v": [[26, "Im sechsten Monat wurde der Engel Gabriel von Gott in eine Stadt in Galiläa namens Nazaret", 0], [27, "zu einer Jungfrau gesandt. Sie war mit einem Mann namens Josef verlobt, der aus dem Haus David stammte. Der Name der Jungfrau war Maria.", 0], [28, "Der Engel trat bei ihr ein und sagte: Sei gegrüßt, du Begnadete, der Herr ist mit dir.", 1], [29, "Sie erschrak über die Anrede und überlegte, was dieser Gruß zu bedeuten habe.", 0], [30, "Da sagte der Engel zu ihr: Fürchte dich nicht, Maria; denn du hast bei Gott Gnade gefunden.", 0], [31, "Siehe, du wirst schwanger werden und einen Sohn wirst du gebären; dem sollst du den Namen Jesus geben.", 0], [32, "Er wird groß sein und Sohn des Höchsten genannt werden. Gott, der Herr, wird ihm den Thron seines Vaters David geben.", 0], [33, "Er wird über das Haus Jakob in Ewigkeit herrschen und seine Herrschaft wird kein Ende haben.", 0], [34, "Maria sagte zu dem Engel: Wie soll das geschehen, da ich keinen Mann erkenne?", 0], [35, "Der Engel antwortete ihr: Heiliger Geist wird über dich kommen und Kraft des Höchsten wird dich überschatten. Deshalb wird auch das Kind heilig und Sohn Gottes genannt werden.", 0], [36, "Siehe, auch Elisabet, deine Verwandte, hat noch in ihrem Alter einen Sohn empfangen; obwohl sie als unfruchtbar gilt, ist sie schon im sechsten Monat.", 0], [37, "Denn für Gott ist nichts unmöglich.", 0], [38, "Da sagte Maria: Siehe, ich bin die Magd des Herrn; mir geschehe, wie du es gesagt hast. Danach verließ sie der Engel.", 0]]}, {"b": "Gruß Elisabets", "r": "Lk 1,39-45", "v": [[39, "In diesen Tagen machte sich Maria auf den Weg und eilte in eine Stadt im Bergland von Judäa.", 0], [40, "Sie ging in das Haus des Zacharias und begrüßte Elisabet.", 0], [41, "Und es geschah, als Elisabet den Gruß Marias hörte, hüpfte das Kind in ihrem Leib. Da wurde Elisabet vom Heiligen Geist erfüllt", 0], [42, "und rief mit lauter Stimme: Gesegnet bist du unter den Frauen und gesegnet ist die Frucht deines Leibes.", 1], [43, "Wer bin ich, dass die Mutter meines Herrn zu mir kommt?", 0], [44, "Denn siehe, in dem Augenblick, als ich deinen Gruß hörte, hüpfte das Kind vor Freude in meinem Leib.", 0], [45, "Und selig, die geglaubt hat, dass sich erfüllt, was der Herr ihr sagen ließ.", 0]]}]}, "gloria": {"note": "Der Lobpreis des dreifaltigen Gottes greift den Taufauftrag Jesu auf. Er ist selbst kein Bibeltext, sondern ein alter Lobpreis der Kirche.", "t": "Ehre sei dem Vater", "bl": [{"b": "Matthäus", "r": "Mt 28,19", "v": [[19, "Darum geht und macht alle Völker zu meinen Jüngern; tauft sie auf den Namen des Vaters und des Sohnes und des Heiligen Geistes", 1]]}]}, "fatima": {"note": "Das Gebet stammt aus der Überlieferung der Erscheinungen von Fatima (1917). Eine biblische Vorlage hat es nicht."}, "salve": {"note": "Ein Hymnus an Maria aus dem Mittelalter. Eine direkte biblische Vorlage hat er nicht."}, "michael": {"note": "In der Offenbarung kämpft Michael mit seinen Engeln gegen den Drachen. Der Judasbrief nennt ihn Erzengel.", "t": "Erzengel Michael", "bl": [{"b": "Offenbarung", "r": "Offb 12,7-9", "v": [[7, "Da entbrannte im Himmel ein Kampf; Michael und seine Engel erhoben sich, um mit dem Drachen zu kämpfen. Der Drache und seine Engel kämpften,", 1], [8, "aber sie hielten nicht stand und sie verloren ihren Platz im Himmel.", 1], [9, "Er wurde gestürzt, der große Drache, die alte Schlange, die Teufel oder Satan heißt und die ganze Welt verführt; der Drache wurde auf die Erde gestürzt und mit ihm wurden seine Engel hinabgeworfen.", 1]]}, {"b": "Judasbrief", "r": "Jud 9", "v": [[9, "Als der Erzengel Michael mit dem Teufel rechtete und über den Leichnam des Mose stritt, wagte er es nicht, ein lästerndes Urteil zu fällen, sondern sagte: Der Herr weise dich in die Schranken.", 1]]}]}};
+// GEBETBIBEL:end
 var PRAYERS = [
   { id: 'kreuz', de: 'Kreuzzeichen', la: 'Signum Crucis', where: 'Am Anfang, mit dem Kreuz in der Hand',
     pairs: [
@@ -927,7 +931,10 @@ class Component extends DCLogic {
         return { de: pr[0], hasDe: !!pr[0], la: l.la, hasPron: l.hasPron, pron: l.pron };
       });
       var n = p.noteLa ? laLine(p.noteLa[0]) : null;
+      var gb = BIBEL_GEBET[p.id] || {};
       return {
+        bibNote: gb.note || '', hasBib: !!gb.bl, bibRef: gb.bl ? gb.bl.map(function (b) { return b.r; }).join(' · ') : '',
+        openBib: function () { RK_NAV.openOverlay(function () { self.setState({ bibel: null }); }); self.setState({ bibel: { id: p.id, tab: 0 } }); },
         anchor: 'zs-' + p.id, de: p.de, la: p.la, where: p.where, pairs: pairs,
         hasNote: !!p.note, note1: p.note ? p.note[0] : '', note2: p.note ? p.note[1] : '',
         noteLa: n ? n.la : '', noteHasPron: n ? n.hasPron : false, notePron: n ? n.pron : '', noteDe: p.noteLa ? p.noteLa[1] : ''
@@ -961,7 +968,23 @@ class Component extends DCLogic {
       styles: seg([['ro', 'Römisch'], ['de', 'Deutsch']], pronStyle, 'pronStyle'),
       chips: chips,
       prayers: prayers,
-      myst: myst
+      myst: myst,
+      bb: (function () {
+        var bs = S.bibel, item = bs && BIBEL_GEBET[bs.id];
+        if (!item || !item.bl) return { open: false };
+        var tab = Math.min(bs.tab || 0, item.bl.length - 1), bl = item.bl[tab];
+        return {
+          open: true, title: item.t, ref: bl.r,
+          hasTabs: item.bl.length > 1,
+          tabs: item.bl.map(function (b, i) {
+            var on = i === tab;
+            return { label: b.b, pressed: on ? 'true' : 'false', bg: on ? c.ink : c.card, fg: on ? c.paper : c.ink, border: on ? c.ink : c.rule,
+              pick: function () { self.setState({ bibel: { id: bs.id, tab: i } }); try { var el = document.querySelector('[data-bibel-text]'); if (el) el.scrollTop = 0; } catch (e) {} } };
+          }),
+          verses: bl.v.map(function (v) { return { n: v[0], t: v[1], bg: v[2] ? c.rule2 : 'transparent' }; }),
+          close: function () { RK_NAV.closeOverlay(); self.setState({ bibel: null }); }
+        };
+      })()
     };
   }
 }
@@ -969,6 +992,50 @@ class Component extends DCLogic {
 return Component;
 })(), ["view", "pron", "pronStyle"]);
 DC.register('Main', 'tpl-Main', (function () {
+function RK_REMIND(self, S) {
+  var h = S.remindHour != null ? +S.remindHour : 20;
+  var hh = ('0' + h).slice(-2), opts = [];
+  for (var i = 5; i <= 22; i++) opts.push({ v: i, label: ('0' + i).slice(-2) + ':00 Uhr', sel: i === h });
+  var tz = 'Europe/Berlin';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+  var gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Rosenkranz beten')
+    + '&details=' + encodeURIComponent("https://claudeguichard.github.io/rosenkranz/")
+    + '&dates=20260101T' + hh + '0000/20260101T' + hh + '2000'
+    + '&ctz=' + encodeURIComponent(tz)
+    + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY');
+  return { opts: opts, ics: 'erinnerung-' + hh + '.ics', gcal: gcal, set: function (e) { self.setState({ remindHour: +e.target.value }); } };
+}
+function RK_COUNT(path, title, isEvent) {
+  try {
+    var m = window.RK_NAV && RK_NAV.main, st = (m && m.state) || {};
+    if (st.stats === false) return;
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    if (navigator.onLine === false) return;
+    if (!/^https:/.test(location.protocol)) return;
+    var q = 'p=' + encodeURIComponent(path) + '&t=' + encodeURIComponent(title)
+      + (isEvent ? '&e=true' : '')
+      + (document.referrer ? '&r=' + encodeURIComponent(document.referrer) : '')
+      + '&s=' + encodeURIComponent([screen.width, screen.height, window.devicePixelRatio || 1].join(','))
+      + '&rnd=' + Math.random().toString(36).slice(2);
+    var img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = "https://guichardclaude.goatcounter.com/count" + '?' + q;
+  } catch (e) {}
+}
+function RK_LOCK(on) {
+  if (on === RK_LOCK.on) return;
+  RK_LOCK.on = on;
+  var d = document.documentElement, b = document.body;
+  if (!b) return;
+  if (on) {
+    RK_LOCK.y = window.scrollY || 0;
+    b.style.position = 'fixed'; b.style.top = (-RK_LOCK.y) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+    d.style.overflow = 'hidden';
+  } else {
+    b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+    d.style.overflow = '';
+    window.scrollTo(0, RK_LOCK.y || 0);
+  }
+}
 var RK_NAV = window.RK_NAV = {
   main: null,
   pushed: false,
@@ -1002,10 +1069,11 @@ var RK_NAV = window.RK_NAV = {
   sync: function () {
     var m = this.main; if (!m) return;
     var h = location.hash, S = m.state || {};
-    var wantPrayer = h === '#gebet', wantCal = h === '#kalender', wantLegal = h === '#impressum', wantBi = h === '#gebete';
-    if (!wantPrayer && !wantCal && !wantLegal && !wantBi) this.pushed = false;
+    var wantPrayer = h === '#gebet', wantCal = h === '#kalender', wantLegal = h === '#impressum', wantBi = h === '#gebete', wantAbout = h === '#ueber';
+    if (!wantPrayer && !wantCal && !wantLegal && !wantBi && !wantAbout) this.pushed = false;
     var u = {};
     if (!!S.legal !== wantLegal) u.legal = wantLegal;
+    if (!!S.about !== wantAbout) u.about = wantAbout;
     if (!!S.bilingual !== wantBi) u.bilingual = wantBi;
     if (!!S.prayer !== wantPrayer) u.prayer = wantPrayer;
     if (!!S.calOpen !== wantCal) { u.calOpen = wantCal; if (wantCal) u.calMonth = new Date().getMonth(); }
@@ -1340,7 +1408,8 @@ function bibelBlatt(self, S, c) {
 class Component extends DCLogic {
   renderVals() {
     var S = this.state || {};
-    if (!this.props.season) RK_NAV.main = this;
+    if (!this.props.season && !RK_COUNT.done) { RK_COUNT.done = true; setTimeout(function () { RK_COUNT('/', 'Rosenkranz', false); }, 0); }
+    if (!this.props.season) { RK_NAV.main = this; RK_LOCK(!!(S.prayer || S.calOpen || S.legal || S.bilingual || S.settings || S.bibel || S.about || !S.introSeen)); }
     // Sprache der Gebete: DE, LA oder LA+ (Latein mit Aussprachehilfe)
     var langSel = S.lang || 'de';
     var lang = langSel === 'de' ? 'de' : 'la';
@@ -1580,6 +1649,7 @@ class Component extends DCLogic {
     var fatimaOn = S.fatima !== undefined ? S.fatima : true;
     var salveOn = S.salve !== undefined ? S.salve : true;
     var michaelOn = S.michael !== undefined ? S.michael : false;
+    var statsOn = S.stats !== undefined ? S.stats : true;
     var einschubLaOn = S.einschubLa !== undefined ? S.einschubLa : false;
     var toggles = [
       { id: 'opt-rhythmus', key: 'alt', on: alt, label: 'Alter Rhythmus',
@@ -1598,6 +1668,8 @@ class Component extends DCLogic {
         desc: 'Gehört eigentlich nicht zum Rosenkranz; viele beten es zum Schluss trotzdem dazu.' },
       { id: 'opt-einschub-la', key: 'einschubLa', on: einschubLaOn, label: 'Einschübe auf Latein',
         desc: 'Beim lateinischen Rosenkranz das Geheimnis auch im Ave nach „Iesus“ beten, zum Beispiel „quem, Virgo, de Spiritu Sancto concepisti“. Ausgeschaltet wird es nur vor dem Gesätz angesagt.' },
+      { id: 'opt-statistik', key: 'stats', on: statsOn, label: 'Besucherstatistik',
+        desc: 'Zählt anonym, wie oft die App geöffnet und ein Gebet begonnen wird (GoatCounter, ohne Cookies). Hilft mir zu sehen, ob die App genutzt wird.' },
       { id: 'opt-litfarbe', key: 'lit', on: litOn, label: 'Liturgische Farbe',
         desc: 'Färbt Knöpfe und Hervorhebungen in der Farbe der Zeit im Kirchenjahr, in hellem wie dunklem Erscheinungsbild.' }
     ].map(function (o) {
@@ -1673,11 +1745,11 @@ class Component extends DCLogic {
     return {
       c: c,
       prayerOpen: !!S.prayer,
-      openPrayer: function () { RK_NAV.go('gebet'); self.setState({ prayer: true }); },
+      openPrayer: function () { RK_NAV.go('gebet'); RK_COUNT('gebet-begonnen', 'Gebet begonnen', true); self.setState({ prayer: true }); },
       startLabel: resume ? 'Rosenkranz fortsetzen' : t.start,
       hasResume: !!resume,
       resumeWhere: resume ? resume.where : '',
-      restartPrayer: function () { try { window.localStorage.removeItem('rosenkranz.v1.Gebetsstand'); } catch (e) {} RK_NAV.go('gebet'); self.setState({ prayer: true }); },
+      restartPrayer: function () { try { window.localStorage.removeItem('rosenkranz.v1.Gebetsstand'); } catch (e) {} RK_NAV.go('gebet'); RK_COUNT('gebet-begonnen', 'Gebet begonnen', true); self.setState({ prayer: true }); },
       closePrayer: function () { RK_NAV.leave('gebet'); self.setState({ prayer: false }); },
       mode: mode, sel: sel, themePref: themePref, litOn: litOn, season: season,
       pronAttr: pronOn ? pronStyle : 'aus',
@@ -1742,7 +1814,10 @@ class Component extends DCLogic {
         'Öffne die Seite in Chrome.',
         'Tippe oben rechts auf die drei Punkte (⋮).',
         'Tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“ und bestätige.'
-      ], offlineText: window.__rkOfflineText || '', hasOffline: !!window.__rkOfflineText,
+      ], aboutOpen: !this.props.season && !!S.about,
+      openAbout: function () { RK_NAV.go('ueber'); self.setState({ about: true }); },
+      closeAbout: function () { RK_NAV.leave('ueber'); self.setState({ about: false }); },
+      remind: RK_REMIND(self, S), offlineText: window.__rkOfflineText || '', hasOffline: !!window.__rkOfflineText,
       bilingualOpen: !this.props.season && !!S.bilingual,
       openBilingual: function () { RK_NAV.go('gebete'); self.setState({ bilingual: true }); },
       closeBilingual: function () { RK_NAV.leave('gebete'); self.setState({ bilingual: false }); },
@@ -1757,7 +1832,7 @@ class Component extends DCLogic {
 }
 
 return Component;
-})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa"]);
+})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats"]);
 DC.mount('Main', document.getElementById('app'));
 RK_NAV.sync();
 
@@ -1778,7 +1853,32 @@ RK_NAV.sync();
 (function () {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   var IMGS = ["img/freud-1-a.jpg", "img/freud-1-b.jpg", "img/freud-1-c.jpg", "img/freud-2-a.jpg", "img/freud-2-b.jpg", "img/freud-2-c.jpg", "img/freud-3-a.jpg", "img/freud-3-b.jpg", "img/freud-3-c.jpg", "img/freud-4-a.jpg", "img/freud-4-b.jpg", "img/freud-4-c.jpg", "img/freud-5-a.jpg", "img/freud-5-b.jpg", "img/freud-5-c.jpg", "img/glor-1-a.jpg", "img/glor-1-b.jpg", "img/glor-1-c.jpg", "img/glor-2-a.jpg", "img/glor-2-b.jpg", "img/glor-2-c.jpg", "img/glor-3-a.jpg", "img/glor-3-b.jpg", "img/glor-3-c.jpg", "img/glor-4-a.jpg", "img/glor-4-b.jpg", "img/glor-4-c.jpg", "img/glor-5-a.jpg", "img/glor-5-b.jpg", "img/glor-5-c.jpg", "img/licht-1-a.jpg", "img/licht-1-b.jpg", "img/licht-1-c.jpg", "img/licht-2-a.jpg", "img/licht-2-b.jpg", "img/licht-2-c.jpg", "img/licht-3-a.jpg", "img/licht-3-b.jpg", "img/licht-3-c.jpg", "img/licht-4-a.jpg", "img/licht-4-b.jpg", "img/licht-4-c.jpg", "img/licht-5-a.jpg", "img/licht-5-b.jpg", "img/licht-5-c.jpg", "img/schmerz-1-a.jpg", "img/schmerz-1-b.jpg", "img/schmerz-1-c.jpg", "img/schmerz-2-a.jpg", "img/schmerz-2-b.jpg", "img/schmerz-2-c.jpg", "img/schmerz-3-a.jpg", "img/schmerz-3-b.jpg", "img/schmerz-3-c.jpg", "img/schmerz-4-a.jpg", "img/schmerz-4-b.jpg", "img/schmerz-4-c.jpg", "img/schmerz-5-a.jpg", "img/schmerz-5-b.jpg", "img/schmerz-5-c.jpg"];
-  function setText(t) { window.__rkOfflineText = t; DC.refresh(); }
+  // Neu zeichnen nur, wenn die Anzeige zu sehen ist (Hinweise am Anfang, Einstellungen), und nie während
+  // der Finger auf dem Bildschirm liegt oder der Inhalt noch nachscrollt. Sonst bricht jedes Neuzeichnen
+  // beim Herunterladen das Scrollen ab (iPhone, iPad).
+  var touching = false, pendingRefresh = false, lastMove = 0, flushTimer = null;
+  function moved() { lastMove = Date.now(); }
+  function flush() {
+    flushTimer = null;
+    if (!pendingRefresh) return;
+    var wait = 1200 - (Date.now() - lastMove);
+    if (touching || wait > 0) { flushTimer = setTimeout(flush, Math.max(wait, 300)); return; }
+    pendingRefresh = false; DC.refresh();
+  }
+  document.addEventListener('touchstart', function () { touching = true; moved(); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', moved, { passive: true, capture: true });
+  document.addEventListener('touchend', function () { touching = false; moved(); }, { passive: true, capture: true });
+  document.addEventListener('touchcancel', function () { touching = false; moved(); }, { passive: true, capture: true });
+  document.addEventListener('scroll', moved, { passive: true, capture: true });
+  document.addEventListener('wheel', moved, { passive: true, capture: true });
+  function setText(t) {
+    if (window.__rkOfflineText === t) return;
+    window.__rkOfflineText = t;
+    var m = window.RK_NAV && RK_NAV.main, st = (m && m.state) || {};
+    if (!(st.settings || !st.introSeen)) return;
+    pendingRefresh = true;
+    if (!flushTimer) flushTimer = setTimeout(flush, 300);
+  }
   function recount() {
     if (!window.caches) return;
     Promise.all(IMGS.map(function (u) { return caches.match(u); })).then(function (r) {

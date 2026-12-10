@@ -2,7 +2,7 @@
 // Kern (Seite, Code, Schriften, Symbole) wird bei der Installation komplett gespeichert.
 // Bilder liegen in einem eigenen Speicher und werden einzeln nachgeladen; ein
 // Abbruch (z. B. App geschlossen) setzt beim nächsten Start dort fort.
-var CORE_CACHE = 'rosenkranz-kern-a12183c880';
+var CORE_CACHE = 'rosenkranz-kern-c8d4d77246';
 var IMG_CACHE = 'rosenkranz-bilder-1';
 var CORE = [
 "./",
@@ -138,6 +138,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  if (/\.ics$/.test(url.pathname)) return;
   if (e.request.mode === 'navigate') {
     // Ganze App aus einem Guss: neue Versionen gelten ab dem nächsten Start
     e.respondWith(caches.match('./').then(function (hit) { return hit || fetch(e.request); }));

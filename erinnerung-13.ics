@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rosenkranz-App//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:rosenkranz-erinnerung-13@claudeguichard.github.io
+DTSTAMP:20261210T000000Z
+DTSTART:20260101T130000
+DURATION:PT20M
+RRULE:FREQ=DAILY
+SUMMARY:Rosenkranz beten
+DESCRIPTION:https://claudeguichard.github.io/rosenkranz/
+URL:https://claudeguichard.github.io/rosenkranz/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rosenkranz beten
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -323,6 +323,7 @@ button{touch-action:manipulation}
 </button>
 <!-- zweisprachig:end -->
 <footer style="display: flex; justify-content: center; padding-top: 8px"><button type="button" onClick="{{openLegal}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{c.muted}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Impressum und Datenschutz</button></footer>
+<button type="button" onClick="{{openAbout}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 16px; background: {{c.card}}; border: 1px solid {{c.rule}}; border-radius: 10px; color: {{c.ink}}; font-family: inherit; text-align: left; cursor: pointer"><span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-size: 21px; font-weight: 500; line-height: 1.2">Über den Rosenkranz</span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; color: {{c.muted}}">Wie das Gebet entstanden ist</span></span><span aria-hidden="true" style="flex: none; font-size: 24px; color: {{c.accentText}}">›</span></button>
 </sc-if>
 
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
@@ -370,8 +371,8 @@ button{touch-action:manipulation}
 </sc-if>
 
 <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(29, 27, 24, 0.45); display: flex; flex-direction: column; align-items: stretch; padding: calc(76px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; overflow-y: auto">
-<section role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel" style="background: {{c.paper}}; border-radius: 12px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 6px">
+<div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 15; background: rgba(29, 27, 24, 0.45); display: flex; flex-direction: column; align-items: center; padding: calc(76px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain">
+<section role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel" style="flex: none; width: 100%; max-width: 456px; box-sizing: border-box; background: {{c.paper}}; border-radius: 12px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 6px">
 <h2 id="einstellungen-titel" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Einstellungen</h2>
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 14px">
 <span id="opt-erscheinung" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600">Erscheinungsbild</span>
@@ -406,6 +407,7 @@ button{touch-action:manipulation}
 </div>
 </sc-if>
 <sc-if value="{{hasOffline}}"><div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 0 4px; border-top: 1px solid {{c.rule}}"><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600">Offline</span><span role="status" style="font-size: 16px; line-height: 1.4; color: {{c.muted}}">{{offlineText}}</span></div></sc-if>
+<section aria-labelledby="erinnerung-titel" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 0 8px; border-top: 1px solid {{c.rule}}"><span id="erinnerung-titel" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600">Tägliche Erinnerung</span><p style="margin: 0; font-size: 16px; line-height: 1.45; color: {{c.muted}}">Trägt einen täglichen Termin mit Erinnerung in deinem Kalender ein. Uhrzeit und Wochentage kannst du dort jederzeit ändern. Die App selbst speichert dafür nichts.</p><label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px">Uhrzeit<select onChange="{{remind.set}}" style="height: 44px; padding: 0 10px; border: 1px solid {{c.ink}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px"><sc-for list="{{remind.opts}}" as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for></select></label><a href="{{remind.ics}}" style="display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; text-decoration: none; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; background: {{c.ink}}; color: {{c.paper}}">In den Kalender eintragen</a><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; color: {{c.muted}}; margin-top: -4px">Für iPhone, iPad, Mac, Outlook und die meisten anderen Kalender</span><a href="{{remind.gcal}}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; text-decoration: none; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; border: 1px solid {{c.ink}}; color: {{c.ink}}">Google Kalender</a><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; color: {{c.muted}}; margin-top: -4px">Für Android-Handys mit Google Kalender</span></section>
 <button type="button" onClick="{{openLegal}}" style="margin-top: 4px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Impressum und Datenschutz</button>
 <button type="button" onClick="{{reopenIntro}}" style="margin-top: 8px; height: 48px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Hinweise zu LA+ und Speichern</button>
 <button type="button" onClick="{{closeSettings}}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 8px; background: {{c.ink}}; color: {{c.paper}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Fertig</button>
@@ -522,8 +524,13 @@ button{touch-action:manipulation}
 <h2 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2">Datenschutz</h2>
 <p style="margin: 0; font-size: 18px; line-height: 1.5">Verantwortlich ist die oben im Impressum genannte Person.</p>
 
-<h3 style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; font-size: 16px; font-weight: 600">Keine Erfassung durch die App</h3>
-<p style="margin: 0; font-size: 18px; line-height: 1.5">Die App sammelt keine Daten über dich. Es gibt keine Cookies, keine Statistik und kein Tracking. Schriften und Bilder liegen auf demselben Server wie die App, fremde Dienste werden nicht eingebunden.</p>
+<h3 style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; font-size: 16px; font-weight: 600">Keine Cookies, kein Tracking</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Die App setzt keine Cookies und verfolgt dich nicht über Seiten hinweg. Schriften und Bilder liegen auf demselben Server wie die App, fremde Skripte werden nicht geladen. Die einzige Ausnahme ist die Besucherstatistik, die du unten findest.</p>
+
+<h3 style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; font-size: 16px; font-weight: 600">Besucherstatistik mit GoatCounter</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Damit ich sehe, ob und wie viel die App genutzt wird, zählt sie Aufrufe mit GoatCounter, einem Statistikdienst ohne Cookies (goatcounter.com, betrieben von Martin Tournoij, Irland). Beim Öffnen der App und beim Beginn eines Gebets schickt dein Gerät eine kurze Meldung an GoatCounter: welche Seite oder welches Ereignis, Bildschirmgröße und, falls vorhanden, die Seite, von der du kamst. Dabei werden technisch auch deine IP-Adresse und Browserkennung übertragen.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">GoatCounter speichert weder deine IP-Adresse noch die vollständige Browserkennung. Daraus werden nur grobe Angaben wie Land, Browser und Betriebssystem abgeleitet und als zusammengefasste Zahlen gespeichert. Um wiederholte Aufrufe zu erkennen, hält GoatCounter eine Zuordnung aus IP-Adresse und Browserkennung höchstens acht Stunden im Arbeitsspeicher, ohne sie dauerhaft abzulegen. Auf deinem Gerät wird dafür nichts gespeichert. Die Daten liegen auf Servern der Hetzner Online GmbH in Deutschland und Finnland und werden nicht an Dritte weitergegeben.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Rechtsgrundlage ist mein berechtigtes Interesse, die Nutzung der App in zusammengefasster Form zu kennen (Art. 6 Abs. 1 lit. f DSGVO). Du kannst widersprechen, indem du in den Einstellungen „Besucherstatistik“ ausschaltest. Ist in deinem Browser „Do Not Track“ eingestellt, zählt die App ebenfalls nicht.</p>
 
 <h3 style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; font-size: 16px; font-weight: 600">Speicher auf deinem Gerät</h3>
 <p style="margin: 0; font-size: 18px; line-height: 1.5">Auf deinem Gerät speichert die App deine Einstellungen, etwa Sprache, Modus und Erscheinungsbild, sowie eine Offline-Kopie von Seite, Schriften und Bildern. Diese Daten verlassen dein Gerät nicht. Sie sind für die gewünschten Funktionen erforderlich und daher ohne Einwilligung zulässig (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit löschen, indem du die App vom Home-Bildschirm entfernst oder in deinem Browser die Websitedaten löschst.</p>
@@ -549,13 +556,59 @@ button{touch-action:manipulation}
 </div>
 </div>
 </sc-if>
+
+<sc-if value="{{aboutOpen}}">
+<div role="dialog" aria-modal="true" aria-labelledby="ueber-titel" style="overscroll-behavior: contain; position: fixed; z-index: 25; top: 0; right: 0; bottom: 0; left: 0; background: {{c.paper}}; color: {{c.ink}}; overflow-y: auto; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 640px; box-sizing: border-box; padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 48px">
+<button type="button" onClick="{{closeAbout}}" aria-label="Zurück zur Startseite" style="height: 44px; padding: 0 14px 0 8px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">‹ Zurück</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.accentText}}">Über den Rosenkranz</span>
+<h1 id="ueber-titel" style="margin: 0; font-size: 32px; font-weight: 600; line-height: 1.1">Wie der Rosenkranz entstanden ist</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Der Rosenkranz ist nicht an einem Tag entstanden. Er ist über Jahrhunderte gewachsen, aus dem Gebet einfacher Leute, aus der Frömmigkeit von Mönchen und aus Entscheidungen von Päpsten.</p>
+</div>
+<ol style="list-style: none; margin: 0 0 0 6px; padding: 0; display: flex; flex-direction: column"><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">12. Jahrhundert</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Ein Psalter für alle</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">In den Klöstern beteten die Mönche die 150 Psalmen. Wer nicht lesen konnte, betete stattdessen 150 Vaterunser und zählte sie an Schnüren mit Perlen. Ab dem 12. Jahrhundert trat der Gruß des Engels an Maria an diese Stelle, und man sprach vom Psalter Mariens. Von Aibert von Crespin, der 1140 starb, berichtet sein Biograf, er habe täglich 150 Ave gebetet. Damals bestand das Ave nur aus den Worten des Engels und Elisabets.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">Um 1410</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Gebet und Betrachtung</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Der Kartäusermönch Dominikus von Preußen trat 1409 in die Kartause St. Alban bei Trier ein. Auf Anregung seines Priors Adolf von Essen hängte er an 50 Ave je einen kurzen Satz über das Leben Jesu an. So verband er das wiederholte Gebet mit der Betrachtung. Auf diesen Gedanken gehen die Einschübe nach „Jesus“ zurück, die wir bis heute beten.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">1470 bis 1475</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Bruderschaften tragen das Gebet weiter</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Der Dominikaner Alanus de Rupe predigte den Psalter Mariens in Frankreich, Flandern und den Niederlanden und gründete um 1470 in Douai eine Bruderschaft. 1475 gründete sein Ordensbruder Jakob Sprenger in Köln eine der ersten und bekanntesten Rosenkranzbruderschaften. Über solche Bruderschaften verbreitete sich das Gebet rasch in ganz Europa. Der Name kommt vom lateinischen rosarium, Rosengarten: Das Gebet galt als Kranz aus Rosen für Maria.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">1568 und 1569</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Die feste Form</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Der zweite Teil des Ave, „Heilige Maria, Mutter Gottes“, kam im 14. und 15. Jahrhundert auf. Papst Pius V. legte das Ave in seiner heutigen Form 1568 im Römischen Brevier fest. Ein Jahr später beschrieb er in der Bulle „Consueverunt Romani Pontifices“ den Rosenkranz mit 150 Ave in 15 Gesätzen und den freudenreichen, schmerzhaften und glorreichen Geheimnissen. Diese Form blieb über 400 Jahre fast unverändert.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">1571</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Lepanto und das Rosenkranzfest</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Am 7. Oktober 1571 besiegte die Flotte der Heiligen Liga bei Lepanto die osmanische Flotte. Pius V. hatte die Gläubigen zum Rosenkranzgebet aufgerufen und führte den Sieg auf die Fürsprache Marias zurück. Er stiftete ein Fest Unserer Lieben Frau vom Sieg, das Gregor XIII. 1573 in Rosenkranzfest umbenannte. Seit 1913 feiert die Kirche es am 7. Oktober.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">1883</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Der Rosenkranzmonat Oktober</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Papst Leo XIII. schrieb ab 1883 zwölf Enzykliken über den Rosenkranz, die meisten im September als Vorbereitung auf den Oktober. Er empfahl, im Oktober gemeinsam den Rosenkranz zu beten. Daher gilt der Oktober bis heute als Rosenkranzmonat.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">1917</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Das Gebet von Fatima</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Bei der Erscheinung in Fatima am 13. Juli 1917 lehrte Maria nach dem Bericht der Seherin Lucia die Kinder das Gebet „O mein Jesus, verzeih uns unsere Sünden“. Viele beten es seitdem nach jedem Ehre sei dem Vater. Es ist ein verbreiteter Brauch, aber kein fester Teil des Rosenkranzes.</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding: 0 0 22px 18px; border-left: 2px solid {{c.rule}}; position: relative"><span aria-hidden="true" style="position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: {{c.accentFill}}"></span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: {{c.accentText}}">2002</span><h3 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Die lichtreichen Geheimnisse</h3><p style="margin: 0; font-size: 18px; line-height: 1.5">Mit dem Apostolischen Schreiben „Rosarium Virginis Mariae“ vom 16. Oktober 2002 fügte Papst Johannes Paul II. fünf lichtreiche Geheimnisse aus dem öffentlichen Wirken Jesu hinzu, von der Taufe im Jordan bis zur Einsetzung der Eucharistie. Seitdem hat der Rosenkranz 20 Geheimnisse.</p></li></ol>
+<section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid {{c.rule}}; border-radius: 10px; background: {{c.card}}">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Und der heilige Dominikus?</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Nach einer Legende, die vor allem Alanus de Rupe verbreitet hat, übergab Maria den Rosenkranz dem heiligen Dominikus, dem Gründer des Dominikanerordens (gestorben 1221). Auch Päpste haben diese Überlieferung aufgegriffen. Historisch belegen lässt sie sich nicht. Sie erklärt aber, warum die Dominikaner dem Rosenkranz bis heute besonders verbunden sind.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; font-size: 16px; font-weight: 600">Quellen</h2>
+<ul style="font-family: 'Source Sans 3', system-ui, sans-serif; margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4"><li><a href="https://en.wikipedia.org/wiki/Consueverunt_Romani_Pontifices" target="_blank" rel="noopener" style="color: {{c.accentText}}">Pius V., Consueverunt Romani Pontifices (1569)</a></li><li><a href="https://www.vatican.va/content/leo-xiii/en/encyclicals/documents/hf_l-xiii_enc_01091883_supremi-apostolatus-officio.html" target="_blank" rel="noopener" style="color: {{c.accentText}}">Leo XIII., Supremi apostolatus officio (1883), vatican.va</a></li><li><a href="https://www.vatican.va/content/john-paul-ii/de/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html" target="_blank" rel="noopener" style="color: {{c.accentText}}">Johannes Paul II., Rosarium Virginis Mariae (2002), vatican.va</a></li><li><a href="https://hls-dhs-dss.ch/articles/012980" target="_blank" rel="noopener" style="color: {{c.accentText}}">Jakob Sprenger, Historisches Lexikon der Schweiz</a></li><li><a href="https://www.newadvent.org/cathen/05112b.htm" target="_blank" rel="noopener" style="color: {{c.accentText}}">Dominic of Prussia, Catholic Encyclopedia (New Advent)</a></li><li><a href="https://udayton.edu/imri/mary/r/rosary-history-of-the-term.php" target="_blank" rel="noopener" style="color: {{c.accentText}}">Rosary, History of the Term, University of Dayton</a></li><li><a href="https://udayton.edu/imri/mary/o/our-lady-of-the-rosary-origins.php" target="_blank" rel="noopener" style="color: {{c.accentText}}">Our Lady of the Rosary, Origins, University of Dayton</a></li></ul>
+</section>
+</div>
+</div>
+</sc-if>
 </div>
 </template>
 <template id="tpl-Gebet">
 
-<div lang="de" style="width: {{rootW}}; height: {{rootH}}; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; overflow: hidden">
+<div lang="de" class="{{layoutCls}}" style="width: {{rootW}}; height: {{rootH}}; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; overflow: hidden; --rk-rule: {{c.rule}}; --rk-imgbg: {{imgBg}}">
+<style>
+/* Tablets (nur Web-App, Klassen setzt build.py): ganze Bildschirmbreite, Inhalt mittig */
+@media (min-width: 600px) {
+  .rk-gb { width: 100vw !important; }
+  .rk-gb .rk-gb-head, .rk-gb .rk-gb-foot { padding-left: max(16px, calc((100vw - 680px) / 2)) !important; padding-right: max(16px, calc((100vw - 680px) / 2)) !important; }
+  .rk-gb .rk-gb-body, .rk-gb .rk-gb-noimg { padding-left: max(20px, calc((100vw - 640px) / 2)) !important; padding-right: max(20px, calc((100vw - 640px) / 2)) !important; }
+  .rk-gb .rk-gb-fig img { max-height: 46vh; }
+}
+/* Querformat auf Tablets: Bild links über die ganze Höhe, Gebet rechts */
+@media (min-width: 900px) and (orientation: landscape) {
+  .rk-gb-img .rk-gb-head, .rk-gb-img .rk-gb-foot { padding-left: 24px !important; padding-right: calc(24px + env(safe-area-inset-right, 0px)) !important; }
+  .rk-gb-img .rk-gb-body { padding-left: 28px !important; padding-right: calc(28px + env(safe-area-inset-right, 0px)) !important; }
+  .rk-gb-img .rk-gb-fig img { max-height: none; }
+  .rk-gb-img { width: 100vw !important; display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .rk-gb-img .rk-gb-head { grid-column: 2; grid-row: 1; }
+  .rk-gb-img .rk-gb-main { display: contents !important; }
+  .rk-gb-img .rk-gb-fig { grid-column: 1; grid-row: 1 / span 3; min-height: 0; justify-content: center; gap: 0 !important; border-right: 1px solid var(--rk-rule); background: var(--rk-imgbg); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .rk-gb-img .rk-gb-fig img { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+  .rk-gb-img .rk-gb-body { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
+  .rk-gb-img .rk-gb-foot { grid-column: 2; grid-row: 3; }
+}
+</style>
 
-<header style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid {{c.rule}}">
+<header class="rk-gb-head" style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid {{c.rule}}">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <sc-if value="{{hasClose}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{close}}" aria-label="Gebet beenden und zur Startseite" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: {{c.ink}}; cursor: pointer">
@@ -579,9 +632,9 @@ button{touch-action:manipulation}
 </div>
 </header>
 
-<main data-gebet-main="1" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+<main data-gebet-main="1" class="rk-gb-main" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
 <sc-if value="{{hasImage}}" hint-placeholder-val="{{ true }}">
-<figure style="margin: 0; flex: {{figFlex}}; order: {{imgOrder}}; display: flex; flex-direction: column; gap: 4px">
+<figure class="rk-gb-fig" style="margin: 0; flex: {{figFlex}}; order: {{imgOrder}}; display: flex; flex-direction: column; gap: 4px">
 <img src="{{img.src}}" alt="{{img.alt}}" style="width: 100%; height: {{imgHeight}}; object-fit: contain; background: {{imgBg}}; display: block">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 8px 0 16px">
 <figcaption style="min-width: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 11px; line-height: 1.35; color: {{c.muted}}">{{img.count}} · {{img.alt}}</figcaption>
@@ -590,13 +643,13 @@ button{touch-action:manipulation}
 </figure>
 </sc-if>
 <sc-if value="{{noImage}}" hint-placeholder-val="{{ false }}">
-<div style="flex: none; padding: 28px 20px 4px; display: flex; flex-direction: column; gap: 4px">
+<div class="rk-gb-noimg" style="flex: none; padding: 28px 20px 4px; display: flex; flex-direction: column; gap: 4px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.muted}}">{{partLabel}}</span>
 <span style="font-size: 24px; font-weight: 500; line-height: 1.15">{{setTitle}}</span>
 </div>
 </sc-if>
 
-<div style="order: 1; padding: {{bodyPad}}; display: flex; flex-direction: column; gap: 14px">
+<div data-gebet-body="1" class="rk-gb-body" style="order: 1; padding: {{bodyPad}}; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.accentText}}">{{kicker}}</span>
 <sc-if value="{{hasMystLine}}" hint-placeholder-val="{{ true }}">
@@ -662,7 +715,7 @@ button{touch-action:manipulation}
 </div>
 </main>
 
-<footer style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 20px; border-top: 1px solid {{c.rule}}; background: {{c.paper}}">
+<footer class="rk-gb-foot" style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 20px; border-top: 1px solid {{c.rule}}; background: {{c.paper}}">
 <sc-if value="{{isCounter}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px">
@@ -832,6 +885,16 @@ button{touch-action:manipulation}
 <p style="margin: 0; font-size: 17px; line-height: 1.45">{{p.note2}}</p>
 </div>
 </sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: {{c.muted}}">Biblische Herkunft</span>
+<p style="margin: 0; font-size: 17px; line-height: 1.45">{{p.bibNote}}</p>
+<sc-if value="{{p.hasBib}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{p.openBib}}" style="align-self: stretch; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer">
+<span>Bibeltext lesen · {{p.bibRef}}</span>
+<span aria-hidden="true" style="font-size: 18px; color: {{c.accentText}}">›</span>
+</button>
+</sc-if>
+</div>
 </section>
 </sc-for>
 
@@ -865,6 +928,36 @@ button{touch-action:manipulation}
 </section>
 
 <p style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.muted}}">Lateinische Schreibweise mit i statt j und ausgeschriebenem ae. Deutsche Fassung des Michaelsgebets nach Vatican News.</p>
+<sc-if value="{{bb.open}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-labelledby="bibel-titel" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 45; display: flex; flex-direction: column; background: rgba(29, 27, 24, 0.45)">
+<div onClick="{{bb.close}}" style="flex: 1 1 auto; min-height: 48px"></div>
+<section style="flex: none; width: 100%; max-width: 480px; max-height: 88%; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.paper}}; color: {{c.ink}}; border-radius: 14px 14px 0 0; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; padding-bottom: env(safe-area-inset-bottom, 0px)">
+<div style="flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 10px 20px; border-bottom: 1px solid {{c.rule}}">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.accentText}}">Aus der Heiligen Schrift</span>
+<span id="bibel-titel" style="font-size: 24px; font-weight: 500; line-height: 1.2">{{bb.title}}</span>
+</div>
+<button type="button" onClick="{{bb.close}}" aria-label="Bibeltext schließen" style="flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: {{c.ink}}; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<sc-if value="{{bb.hasTabs}}" hint-placeholder-val="{{ true }}">
+<div role="tablist" aria-label="Bibelstellen" style="flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 0 20px">
+<sc-for list="{{bb.tabs}}" as="tb" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{tb.pressed}}" onClick="{{tb.pick}}" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid {{tb.border}}; border-radius: 999px; background: {{tb.bg}}; color: {{tb.fg}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">{{tb.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<div data-bibel-text="1" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px 20px 20px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: {{c.muted}}; padding: 0 8px 6px">{{bb.ref}}</span>
+<sc-for list="{{bb.verses}}" as="v" hint-placeholder-count="8">
+<p style="margin: 0; padding: 2px 8px; border-radius: 4px; white-space: pre-line; background: {{v.bg}}; font-size: 19px; line-height: 1.55"><sup style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 11px; font-weight: 600; color: {{c.accentText}}; margin-right: 4px">{{v.n}}</sup>{{v.t}}</p>
+</sc-for>
+<p style="margin: 14px 8px 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; line-height: 1.45; color: {{c.muted}}">Einheitsübersetzung der Heiligen Schrift 2016. Biblische Lesungen: Rechte: staeko.net</p>
+</div>
+</section>
+</div>
+</sc-if>
 </div>
 </template>
 <noscript><p style="font-family:serif;padding:20px">Bitte JavaScript aktivieren, um die Rosenkranz-App zu nutzen.</p></noscript>
