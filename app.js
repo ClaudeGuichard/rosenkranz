@@ -296,7 +296,19 @@ var TX = {
 };
 var OPEN_INS = {
   de: ['Jesus, der in uns den Glauben vermehre.', 'Jesus, der in uns die Hoffnung stärke.', 'Jesus, der in uns die Liebe entzünde.'],
-  laIntro: 'Ad augméntum fídei, spéi et caritátis.'
+  laIntro: 'Ad augméntum fídei, spéi et caritátis.',
+  // Einschübe auf Latein (Schalter „Einschübe auf Latein“); keine amtliche Fassung, zur Prüfung vorgelegt
+  la: ['qui adáugeat nóbis fídem.', 'qui corróboret nóbis spem.', 'qui accéndat nóbis caritátem.']
+};
+var DEC_LA = {
+  gaudiosa: ['quem, Vírgo, de Spíritu Sáncto concepísti', 'quem, Vírgo, Elísabeth visitándo portásti', 'quem, Vírgo, genuísti',
+    'quem, Vírgo, in témplo praesentásti', 'quem, Vírgo, in témplo invenísti'],
+  luminosa: ['qui a Ioánne baptizátus est', 'qui se in núptiis Cánae revelávit', 'qui nóbis Régnum Déi annuntiávit',
+    'qui in mónte transfigurátus est', 'qui Eucharístiam instítuit'],
+  dolorosa: ['qui pro nóbis sánguinem sudávit', 'qui pro nóbis flagellátus est', 'qui pro nóbis spínis coronátus est',
+    'qui pro nóbis crúcem baiulávit', 'qui pro nóbis crucifíxus est'],
+  gloriosa: ['qui a mórtuis resurréxit', 'qui in caélum ascéndit', 'qui nóbis Spíritum Sánctum mísit',
+    'qui te, Vírgo, in caélum assúmpsit', 'qui te, Vírgo, in caélo coronávit']
 };
 var OPEN_VIRT = ['Glaube', 'Hoffnung', 'Liebe'];
 var DEC_DE = {
@@ -418,7 +430,7 @@ function bibelBlatt(self, S, c) {
         pick: function () { self.setState({ bibel: { set: bs.set, dec: bs.dec, tab: i } }); try { var el = document.querySelector('[data-bibel-text]'); if (el) el.scrollTop = 0; } catch (e) {} } };
     }),
     verses: bl.v.map(function (v) { return { n: v[0], t: v[1], bg: v[2] ? c.rule2 : 'transparent' }; }),
-    close: function () { self.setState({ bibel: null }); }
+    close: function () { RK_NAV.closeOverlay(); self.setState({ bibel: null }); }
   };
 }
 
@@ -493,6 +505,8 @@ class Component extends DCLogic {
     var i = S.step !== undefined ? S.step : startIdx;
     var s = steps[i];
     var la = lang === 'la';
+    // Einschübe im lateinischen Ave (Schalter in den Einstellungen, Standard aus)
+    var laIns = la && (P.einschubLatein === true || P.einschubLatein === 'true');
 
     // Zähler für die Ave Maria eines Schritts
     var counts = S.counts || {};
@@ -511,7 +525,7 @@ class Component extends DCLogic {
     var lines = [];
     var mystLine = '', refLine = '';
     if (s.part === 'dec') {
-      mystLine = la ? plain(MYST_LA[m][s.dec]) : 'Jesus, ' + DEC_DE[m][s.dec];
+      mystLine = la ? plain(laIns ? 'Iésus, ' + DEC_LA[m][s.dec] : MYST_LA[m][s.dec]) : 'Jesus, ' + DEC_DE[m][s.dec];
       refLine = NAME_DE[m][s.dec] + ' · ' + REF[m][s.dec];
     }
     if (s.key === 'ansage') {
@@ -519,15 +533,20 @@ class Component extends DCLogic {
         ? [mk(ORD.la[s.dec] + ' mystérium ' + ADJ[m][1] + ':', false), mk(MYST_LA[m][s.dec], true)]
         : [mk('Das ' + ORD.de[s.dec] + ' ' + ADJ[m][0] + ' Geheimnis:', false), mk('Jesus, ' + DEC_DE[m][s.dec] + '.', true)];
     } else if (s.key === 'ave') {
-      var A = TX.aveA[lang].map(function (l) { return mk(l, false); });
+      var aveA = TX.aveA[lang].slice();
+      if (laIns) aveA[aveA.length - 1] = aveA[aveA.length - 1].replace(/\.$/, ',');
+      var A = aveA.map(function (l) { return mk(l, false); });
       var B = TX.aveB[lang].map(function (l) { return mk(l, false); });
       if (s.part === 'open') {
         var oi = s.open;
         // Latein: schlichtes Ave; vor dem ersten steht die Meinung (nach prayinglatin.com)
         if (!la) A.push(mk(OPEN_INS.de[oi], true));
+        else if (laIns) A.push(mk(OPEN_INS.la[oi], true));
         else if (oi === 0) A.unshift(mk(OPEN_INS.laIntro, true));
       } else if (!la) {
         A.push(mk('Jesus, ' + DEC_DE[m][s.dec] + '.', true));
+      } else if (laIns) {
+        A.push(mk(DEC_LA[m][s.dec] + '.', true));
       }
       lines = A.concat(B);
     } else if (TX[s.key]) {
@@ -544,11 +563,11 @@ class Component extends DCLogic {
     var showText = true;
     // Fortgeschritten: beim Ave nur Gebetsname und Einschub, der Wortlaut ist bekannt
     var aveShort = mode === 'fort' && s.key === 'ave';
-    if (aveShort && s.part === 'open') mystLine = la ? (s.open === 0 ? plain(OPEN_INS.laIntro) : '') : OPEN_INS.de[s.open];
+    if (aveShort && s.part === 'open') mystLine = la ? (laIns ? plain('Iésus, ' + OPEN_INS.la[s.open]) : (s.open === 0 ? plain(OPEN_INS.laIntro) : '')) : OPEN_INS.de[s.open];
     if (aveShort) showText = false;
     var mystRaw = '';
-    if (la && s.part === 'dec') mystRaw = MYST_LA[m][s.dec];
-    if (la && aveShort && s.part === 'open' && s.open === 0) mystRaw = OPEN_INS.laIntro;
+    if (la && s.part === 'dec') mystRaw = laIns ? 'Iésus, ' + DEC_LA[m][s.dec] : MYST_LA[m][s.dec];
+    if (la && aveShort && s.part === 'open') mystRaw = laIns ? 'Iésus, ' + OPEN_INS.la[s.open] : (s.open === 0 ? OPEN_INS.laIntro : '');
     var mystPron = (mystRaw && pronMode !== 'aus') ? pron(mystRaw, pronMode) : '';
     var section = s.part === 'open' ? 'Eröffnung' : (s.part === 'close' ? 'Abschluss' : (s.dec + 1) + '. Gesätz · ' + NAME_DE[m][s.dec]);
     var setTitle = { gaudiosa: 'Die freudenreichen Geheimnisse', luminosa: 'Die lichtreichen Geheimnisse', dolorosa: 'Die schmerzhaften Geheimnisse', gloriosa: 'Die glorreichen Geheimnisse' }[m];
@@ -628,7 +647,7 @@ class Component extends DCLogic {
       noKeyVerse: s.key === 'ansage' && !(BIBELTEXT[m] && BIBELTEXT[m][s.dec] && BIBELTEXT[m][s.dec].k),
       keyVerse: (s.part === 'dec' && BIBELTEXT[m] && BIBELTEXT[m][s.dec]) ? BIBELTEXT[m][s.dec].k : '',
       keyVerseRef: (s.part === 'dec' && BIBELTEXT[m] && BIBELTEXT[m][s.dec]) ? BIBELTEXT[m][s.dec].kr : '',
-      openBibel: function () { self.setState({ bibel: { set: m, dec: s.dec, tab: 0 } }); },
+      openBibel: function () { RK_NAV.openOverlay(function () { self.setState({ bibel: null }); }); self.setState({ bibel: { set: m, dec: s.dec, tab: 0 } }); },
       bb: bibelBlatt(self, S, c),
       refName: s.part === 'dec' ? NAME_DE[m][s.dec] : '',
       refText: s.part === 'dec' ? REF[m][s.dec] : '',
@@ -666,7 +685,8 @@ class Component extends DCLogic {
       hasHint: beginner && !!s.hint,
       hint: (function () {
         var h = perlenOn ? s.hint : s.hint.replace(' Tippe nach jedem Ave auf den Zähler.', '');
-        if (la) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Auf Latein wird das Geheimnis nur einmal angesagt, das Ave bleibt ohne Einschub.');
+        if (la && !laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Auf Latein wird das Geheimnis meist vor dem Gesätz angesagt. Manche fügen es auch nach „Iesus“ ein, das lässt sich in den Einstellungen einschalten.');
+        else if (laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Nach „Iesus“ fügst du das Geheimnis ein.');
         return h;
       })(),
       beads: beadsArr,
@@ -952,8 +972,26 @@ DC.register('Main', 'tpl-Main', (function () {
 var RK_NAV = window.RK_NAV = {
   main: null,
   pushed: false,
+  // Überlagerungen ohne eigene Adresse (Einstellungen, Bibelblatt): eigener Verlaufseintrag,
+  // damit die Zurück-Taste unter Android das Blatt schließt statt die App zu verlassen
+  overlay: null,
+  openOverlay: function (close) {
+    if (this.overlay) { this.overlay = close; return; }
+    this.overlay = close;
+    try { history.pushState({ rkOverlay: 1, rk: (history.state && history.state.rk) || null }, '', location.href); } catch (e) {}
+  },
+  closeOverlay: function () {
+    if (!this.overlay) return;
+    this.overlay = null;
+    if (history.state && history.state.rkOverlay) { try { history.back(); } catch (e) {} }
+  },
   go: function (name) {
     if (location.hash === '#' + name) return;
+    if (this.overlay && history.state && history.state.rkOverlay) {
+      this.overlay = null;
+      try { history.replaceState({ rk: name }, '', '#' + name); this.pushed = true; } catch (e) {}
+      return;
+    }
     try { history.pushState({ rk: name }, '', '#' + name); this.pushed = true; } catch (e) {}
   },
   leave: function (name) {
@@ -974,7 +1012,10 @@ var RK_NAV = window.RK_NAV = {
     if (Object.keys(u).length) m.setState(u);
   }
 };
-window.addEventListener('popstate', function () { RK_NAV.sync(); });
+window.addEventListener('popstate', function () {
+  if (RK_NAV.overlay && !(history.state && history.state.rkOverlay)) { var f = RK_NAV.overlay; RK_NAV.overlay = null; try { f(); } catch (e) {} }
+  RK_NAV.sync();
+});
 window.addEventListener('hashchange', function () { RK_NAV.sync(); });
 function autoSeason(date) {
   var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -1290,7 +1331,7 @@ function bibelBlatt(self, S, c) {
         pick: function () { self.setState({ bibel: { set: bs.set, dec: bs.dec, tab: i } }); try { var el = document.querySelector('[data-bibel-text]'); if (el) el.scrollTop = 0; } catch (e) {} } };
     }),
     verses: bl.v.map(function (v) { return { n: v[0], t: v[1], bg: v[2] ? c.rule2 : 'transparent' }; }),
-    close: function () { self.setState({ bibel: null }); }
+    close: function () { RK_NAV.closeOverlay(); self.setState({ bibel: null }); }
   };
 }
 
@@ -1500,7 +1541,7 @@ class Component extends DCLogic {
       decades: ((lang === 'la' && trad && TRAD[sel]) ? TRAD[sel] : heroData.decades).map(function (txt, i) {
         var stressed = (lang === 'la') ? ((trad && TRAD_STRESS[sel]) ? TRAD_STRESS[sel][i] : MYST_STRESS[sel][i]) : '';
         var showPron = lang === 'la' && pronOn && !!stressed;
-        return { num: nums[i], text: txt, hasPron: showPron, pron: showPron ? pron(stressed, pronStyle) : '', ref: BIBEL[sel][i], openBibel: function () { self.setState({ bibel: { set: sel, dec: i, tab: 0 } }); }, hasMore: sel !== 'luminosa' && !!BIBEL_MORE[sel][i], more: BIBEL_MORE[sel][i] ? 'Weitere Stellen: ' + BIBEL_MORE[sel][i] : '' };
+        return { num: nums[i], text: txt, hasPron: showPron, pron: showPron ? pron(stressed, pronStyle) : '', ref: BIBEL[sel][i], openBibel: function () { RK_NAV.openOverlay(function () { self.setState({ bibel: null }); }); self.setState({ bibel: { set: sel, dec: i, tab: 0 } }); }, hasMore: sel !== 'luminosa' && !!BIBEL_MORE[sel][i], more: BIBEL_MORE[sel][i] ? 'Weitere Stellen: ' + BIBEL_MORE[sel][i] : '' };
       })
     };
 
@@ -1539,6 +1580,7 @@ class Component extends DCLogic {
     var fatimaOn = S.fatima !== undefined ? S.fatima : true;
     var salveOn = S.salve !== undefined ? S.salve : true;
     var michaelOn = S.michael !== undefined ? S.michael : false;
+    var einschubLaOn = S.einschubLa !== undefined ? S.einschubLa : false;
     var toggles = [
       { id: 'opt-rhythmus', key: 'alt', on: alt, label: 'Alter Rhythmus',
         desc: 'Wochenplan vor 2002: Montag und Donnerstag freudenreich, Dienstag und Freitag schmerzhaft, Mittwoch, Samstag und Sonntag glorreich. Ohne lichtreiche Geheimnisse.' },
@@ -1554,6 +1596,8 @@ class Component extends DCLogic {
         desc: 'Der übliche Abschluss des Rosenkranzes.' },
       { id: 'opt-michael', key: 'michael', on: michaelOn, label: 'Gebet zum hl. Michael',
         desc: 'Gehört eigentlich nicht zum Rosenkranz; viele beten es zum Schluss trotzdem dazu.' },
+      { id: 'opt-einschub-la', key: 'einschubLa', on: einschubLaOn, label: 'Einschübe auf Latein',
+        desc: 'Beim lateinischen Rosenkranz das Geheimnis auch im Ave nach „Iesus“ beten, zum Beispiel „quem, Virgo, de Spiritu Sancto concepisti“. Ausgeschaltet wird es nur vor dem Gesätz angesagt.' },
       { id: 'opt-litfarbe', key: 'lit', on: litOn, label: 'Liturgische Farbe',
         desc: 'Färbt Knöpfe und Hervorhebungen in der Farbe der Zeit im Kirchenjahr, in hellem wie dunklem Erscheinungsbild.' }
     ].map(function (o) {
@@ -1614,7 +1658,7 @@ class Component extends DCLogic {
       { key: 'gebete', title: 'Gebete', icon: ICON.book, desc: 'Alle Texte auf Deutsch und Latein, mit Aussprachehilfe',
         href: 'Gebete-Zweisprachig.dc.html', go: null },
       { key: 'einst', title: 'Einstellungen', icon: ICON.sliders, desc: 'Sprache, Modus, Erscheinungsbild, Perlenzähler',
-        go: function () { self.setState({ settings: true }); } },
+        go: function () { RK_NAV.openOverlay(function () { self.setState({ settings: false }); }); self.setState({ settings: true }); } },
       { key: 'imp', title: 'Impressum', icon: ICON.info, desc: 'Impressum und Datenschutz',
         go: function () { self.setState({ legal: true }); } }
     ].map(function (n) {
@@ -1663,10 +1707,10 @@ class Component extends DCLogic {
       menuImg: { src: mi[0], alt: mi[1] },
       saintHeading: menue ? 'Heute' : t.saintHeading,
       settingsOpen: !!S.settings,
-      openSettings: function () { self.setState({ settings: true }); },
-      closeSettings: function () { self.setState({ settings: false }); },
+      openSettings: function () { RK_NAV.openOverlay(function () { self.setState({ settings: false }); }); self.setState({ settings: true }); },
+      closeSettings: function () { RK_NAV.closeOverlay(); self.setState({ settings: false }); },
       toggles: toggles,
-      perlenOn: perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn,
+      perlenOn: perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn, einschubLaOn: einschubLaOn,
       t: t,
       lang: lang,
       langs: langs,
@@ -1713,7 +1757,7 @@ class Component extends DCLogic {
 }
 
 return Component;
-})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael"]);
+})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa"]);
 DC.mount('Main', document.getElementById('app'));
 RK_NAV.sync();
 
