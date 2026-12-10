@@ -348,7 +348,10 @@ function buildSteps(myst, mode, opt) {
   opt = opt || { fatima: true, salve: true, michael: false };
   var S = [];
   if (mode === 'betr') {
+    // Betrachtung: Eröffnung mit dem Glaubensbekenntnis im Wortlaut, fünf Geheimnisse, Abschluss mit Salve Regina und Michaelsgebet
+    S.push({ part: 'open', key: 'betr-open', de: 'Gebete zur Eröffnung', la: 'Initium', hint: '' });
     for (var bd = 0; bd < 5; bd++) S.push({ part: 'dec', dec: bd, key: 'betr', de: 'Geheimnis', la: 'Mysterium', hint: '', beads: 10 });
+    if (opt.salve || opt.michael) S.push({ part: 'close', key: 'betr-close', de: 'Gebete zum Abschluss', la: 'Conclusio', hint: '' });
     return S;
   }
   S.push({ part: 'open', key: 'kreuz', de: 'Kreuzzeichen', la: 'Signum Crucis', hint: 'Nimm das Kreuz in die Hand und bekreuzige dich.' });
@@ -549,6 +552,14 @@ class Component extends DCLogic {
         A.push(mk(DEC_LA[m][s.dec] + '.', true));
       }
       lines = A.concat(B);
+    } else if (s.key === 'betr-open') {
+      mystLine = la ? 'Signum Crucis, Credo, Pater Noster, tria Ave Maria, Gloria Patri' : 'Kreuzzeichen, Glaubensbekenntnis, Vaterunser, drei Ave Maria für Glaube, Hoffnung und Liebe, Ehre sei dem Vater';
+      lines = [mk(la ? 'Credo' : 'Glaubensbekenntnis', true)].concat(TX.credo[lang].map(function (l) { return mk(l, false); }));
+    } else if (s.key === 'betr-close') {
+      mystLine = la ? 'Post quintum mysterium' : 'Nach dem fünften Geheimnis';
+      lines = [];
+      if (onOff(P.salve, true)) lines = lines.concat([mk('Salve Regina', true)], TX.salve[lang].map(function (l) { return mk(l, false); }));
+      if (onOff(P.michael, false)) lines = lines.concat([mk(la ? 'Sancte Michael' : 'Gebet zum Hl. Michael', true)], TX.michael[lang].map(function (l) { return mk(l, false); }));
     } else if (TX[s.key]) {
       lines = TX[s.key][lang].map(function (l) { return mk(l, false); });
     }
@@ -557,7 +568,7 @@ class Component extends DCLogic {
     // Mit Aussprachehilfe bleiben sie zeilenweise, weil die Umschrift unter jeder Zeile steht.
     var totalChars = lines.reduce(function (n, l) { return n + l.text.length; }, 0);
     var longText = totalChars > 320;
-    var flow = longText && !(la && pronMode !== 'aus');
+    var flow = longText && !(la && pronMode !== 'aus') && !betr;
     var beginner = mode === 'anf';
     // Gebetstext immer sichtbar; wer ohne Text beten will, nimmt den Modus Betrachtung
     var showText = true;
@@ -573,7 +584,7 @@ class Component extends DCLogic {
     var setTitle = { gaudiosa: 'Die freudenreichen Geheimnisse', luminosa: 'Die lichtreichen Geheimnisse', dolorosa: 'Die schmerzhaften Geheimnisse', gloriosa: 'Die glorreichen Geheimnisse' }[m];
     var key = s.part === 'dec' ? GRP[m] + '-' + (s.dec + 1) + '-' + variant : '';
     var kicker = la ? s.la : s.de;
-    if (betr) kicker = (s.dec + 1) + '. ' + kicker;
+    if (betr && s.key === 'betr') kicker = (s.dec + 1) + '. ' + kicker;
     if (s.key === 'ave' && s.part === 'open') kicker += ' · ' + OPEN_VIRT[s.open];
 
     // Rosenkranzkette: Kreuz, große Perle, drei kleine, Medaille, fünf Gesätze, Abschluss
@@ -590,7 +601,9 @@ class Component extends DCLogic {
     pushEl('medal', 'close');
     var tagIdx = function (t) { for (var q = 0; q < chainEls.length; q++) if (chainEls[q].tag === t) return q; return 0; };
     var curK, groupFrom = -1, groupTo = -1;
-    if (s.part === 'open') {
+    if (s.key === 'betr-open') {
+      curK = tagIdx('kreuz'); groupFrom = 0; groupTo = tagIdx('o-end');
+    } else if (s.part === 'open') {
       curK = tagIdx(s.key === 'kreuz' || s.key === 'credo' ? 'kreuz' : s.key === 'pater' ? 'o-pater' : s.key === 'ave' ? 'o-ave-' + s.open : 'o-end');
     } else if (s.part === 'close') {
       curK = tagIdx('close');
@@ -643,6 +656,7 @@ class Component extends DCLogic {
       img: key ? { src: IMG[key], alt: CREDIT[key][0] + ', ' + CREDIT[key][1], count: 'Bild ' + (vIdx + 1) + ' von 3' } : { src: '', alt: '', count: '' },
       nextImage: function () { var u = {}; for (var k in vars) u[k] = vars[k]; u[s.dec] = (vIdx + 1) % 3; self.setState({ vars: u }); },
       hasRef: s.key === 'ansage',
+      betrBibel: s.key === 'betr' && !!(BIBELTEXT[m] && BIBELTEXT[m][s.dec]),
       hasKeyVerse: s.key === 'ansage' && !!(BIBELTEXT[m] && BIBELTEXT[m][s.dec] && BIBELTEXT[m][s.dec].k),
       noKeyVerse: s.key === 'ansage' && !(BIBELTEXT[m] && BIBELTEXT[m][s.dec] && BIBELTEXT[m][s.dec].k),
       keyVerse: (s.part === 'dec' && BIBELTEXT[m] && BIBELTEXT[m][s.dec]) ? BIBELTEXT[m][s.dec].k : '',
@@ -660,13 +674,13 @@ class Component extends DCLogic {
       partLabel: s.part === 'open' ? 'Eröffnung' : 'Abschluss',
       setTitle: setTitle,
       kicker: kicker,
-      hasMystLine: (s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine),
+      hasMystLine: (s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine) || ((s.key === 'betr-open' || s.key === 'betr-close') && !!mystLine),
       mystLine: mystLine, refLine: refLine,
       hasMystPron: !!mystPron && ((s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine)), mystPron: mystPron,
-      showLines: !betr && showText,
-      showFlow: flow && !betr && showText,
+      showLines: !(betr && s.key === 'betr') && showText,
+      showFlow: flow && !(betr && s.key === 'betr') && showText,
       lineSize: longText ? '19px' : '22px',
-      showLineList: !flow && !betr && showText,
+      showLineList: !flow && !(betr && s.key === 'betr') && showText,
       // Betrachtung: Geheimnis über dem Bild, damit beides ohne Scrollen sichtbar ist
       imgOrder: betr ? 2 : 0,
       bodyPad: betr ? '22px 20px 16px' : '18px 20px 24px',
@@ -674,7 +688,7 @@ class Component extends DCLogic {
       imgHeight: betr ? '0; flex: 1 1 0; min-height: 160px' : 'clamp(230px, 38vh, 380px)',
       figFlex: betr ? '1 1 auto; min-height: 0' : 'none',
       imgBg: betr ? 'transparent' : c.rule2,
-      mystSize: (betr || aveShort) ? '26px' : '20px',
+      mystSize: ((betr && s.key === 'betr') || aveShort) ? '26px' : '18px',
       lines: lines,
       lineGap: (la && pronMode !== 'aus') ? '8px' : '0px',
       canToggleText: false,
@@ -694,7 +708,7 @@ class Component extends DCLogic {
       prev: function () { toTop(); self.setState({ step: Math.max(0, i - 1) }); },
       prevOpacity: i === 0 ? '0.4' : '1',
       next: function () { toTop(); self.setState({ step: Math.min(N - 1, i + 1) }); },
-      nextLabel: betr ? 'Nächstes Geheimnis' : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
+      nextLabel: betr ? (s.key === 'betr-open' ? 'Zum ersten Geheimnis' : (steps[i + 1] && steps[i + 1].key === 'betr-close' ? 'Zum Abschluss' : 'Nächstes Geheimnis')) : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
       rootW: P.vollbild ? 'min(100vw, 480px)' : '390px',
       layoutCls: P.vollbild ? (key ? 'rk-gb rk-gb-img' : 'rk-gb') : '',
       rootH: P.vollbild ? '100%' : '844px',
@@ -1408,7 +1422,7 @@ function bibelBlatt(self, S, c) {
 class Component extends DCLogic {
   renderVals() {
     var S = this.state || {};
-    if (!this.props.season && !RK_COUNT.done) { RK_COUNT.done = true; setTimeout(function () { RK_COUNT('/', 'Rosenkranz', false); }, 0); }
+    if (!this.props.season && !RK_COUNT.done) { RK_COUNT.done = true; setTimeout(function () { RK_COUNT('/', 'Rosenkranz', false); try { var qm = /(^|[?&])q=(flyer|aushang)\b/.exec(location.search); if (qm) { RK_COUNT('qr-' + qm[2], qm[2] === 'flyer' ? 'QR-Code vom Flyer' : 'QR-Code vom Aushang', true); history.replaceState(history.state, '', location.pathname + location.hash); } } catch (e) {} }, 0); }
     if (!this.props.season) { RK_NAV.main = this; RK_LOCK(!!(S.prayer || S.calOpen || S.legal || S.bilingual || S.settings || S.bibel || S.about || !S.introSeen)); }
     // Sprache der Gebete: DE, LA oder LA+ (Latein mit Aussprachehilfe)
     var langSel = S.lang || 'de';
@@ -1646,6 +1660,8 @@ class Component extends DCLogic {
     });
 
     var perlenOn = S.perlen !== undefined ? S.perlen : (this.props.perlenzaehler ?? true);
+    // In der Betrachtung eigener Schalter, standardmäßig aus
+    var perlenBetrOn = S.perlenBetr !== undefined ? S.perlenBetr : false;
     var fatimaOn = S.fatima !== undefined ? S.fatima : true;
     var salveOn = S.salve !== undefined ? S.salve : true;
     var michaelOn = S.michael !== undefined ? S.michael : false;
@@ -1660,6 +1676,8 @@ class Component extends DCLogic {
         desc: 'Tagesheilige nach dem Kalender der außerordentlichen Form statt nach dem Regionalkalender für das deutsche Sprachgebiet.' },
       { id: 'opt-perlen', key: 'perlen', on: perlenOn, label: 'Perlenzähler',
         desc: 'Beim Ave Maria zehn Perlen zum Mitzählen anzeigen. Ausgeschaltet zählst du selbst, zum Beispiel mit deinem eigenen Rosenkranz.' },
+      { id: 'opt-perlen-betr', key: 'perlenBetr', on: perlenBetrOn, label: 'Perlenzähler in der Betrachtung',
+        desc: 'Auch im Modus Betrachtung zehn Perlen zum Mitzählen anzeigen. Standardmäßig aus, damit nichts vom Bild ablenkt.' },
       { id: 'opt-fatima', key: 'fatima', on: fatimaOn, label: 'Fatima-Gebet',
         desc: 'Nach jedem Ehre sei dem Vater das Gebet „O mein Jesus“. Verbreiteter Brauch, aber kein fester Teil des Rosenkranzes.' },
       { id: 'opt-salve', key: 'salve', on: salveOn, label: 'Salve Regina',
@@ -1782,7 +1800,7 @@ class Component extends DCLogic {
       openSettings: function () { RK_NAV.openOverlay(function () { self.setState({ settings: false }); }); self.setState({ settings: true }); },
       closeSettings: function () { RK_NAV.closeOverlay(); self.setState({ settings: false }); },
       toggles: toggles,
-      perlenOn: perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn, einschubLaOn: einschubLaOn,
+      perlenOn: perlenOn, perlenGebet: mode === 'betr' ? perlenBetrOn : perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn, einschubLaOn: einschubLaOn,
       t: t,
       lang: lang,
       langs: langs,
@@ -1832,7 +1850,7 @@ class Component extends DCLogic {
 }
 
 return Component;
-})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats"]);
+})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats", "perlenBetr"]);
 DC.mount('Main', document.getElementById('app'));
 RK_NAV.sync();
 

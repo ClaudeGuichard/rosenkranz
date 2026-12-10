@@ -328,7 +328,7 @@ button{touch-action:manipulation}
 
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; justify-content: center; box-sizing: border-box; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: {{c.paper}}">
-<dc-import name="Gebet" vollbild="ja" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenOn}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
+<dc-import name="Gebet" vollbild="ja" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
 </div>
 </sc-if>
 
@@ -657,6 +657,9 @@ button{touch-action:manipulation}
 </sc-if>
 <sc-if value="{{hasMystPron}}" hint-placeholder-val="{{ false }}">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.35; color: {{c.muted}}">{{mystPron}}</span>
+</sc-if>
+<sc-if value="{{betrBibel}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{openBibel}}" style="align-self: flex-start; min-height: 44px; margin: -6px 0 -10px; padding: 0; border: 0; background: transparent; color: {{c.accentText}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{refText}} · Bibeltext lesen</button>
 </sc-if>
 </div>
 
