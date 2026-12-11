@@ -239,7 +239,7 @@ button{touch-action:manipulation}
 <div style="background: {{c.card}}; border: 1px solid {{c.rule}}; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; gap: 16px; align-items: flex-start">
 <sc-if value="{{saint.hasIcon}}" hint-placeholder-val="{{ false }}">
-<img src="{{saint.icon}}" alt="{{saint.iconAlt}}" title="{{saint.iconAlt}}" width="72" height="72" style="flex: none; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; border: 1px solid {{c.rule}}; background: {{c.paper}}">
+<button type="button" onClick="{{saint.openIcon}}" aria-label="Bild vergrößern: {{saint.iconAlt}}" style="flex: none; padding: 0; border: 0; background: transparent; cursor: zoom-in; border-radius: 8px"><img src="{{saint.icon}}" alt="{{saint.iconAlt}}" title="{{saint.iconAlt}}" width="72" height="72" style="display: block; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; border: 1px solid {{c.rule}}; background: {{c.paper}}"></button>
 </sc-if>
 <sc-if value="{{saint.noIcon}}" hint-placeholder-val="{{ true }}">
 <div aria-hidden="true" style="flex: none; width: 56px; height: 56px; border-radius: 50%; border: 1px solid {{c.rule}}; background: {{c.paper}}; display: flex; align-items: center; justify-content: center; color: {{c.gold}}">
@@ -373,7 +373,7 @@ button{touch-action:manipulation}
 </sc-if>
 </span>
 <sc-if value="{{d.hasIcon}}" hint-placeholder-val="{{ false }}">
-<img src="{{d.icon}}" alt="{{d.iconAlt}}" title="{{d.iconAlt}}" width="48" height="48" loading="lazy" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid {{c.rule}}; background: {{c.paper}}">
+<button type="button" onClick="{{d.openIcon}}" aria-label="Bild vergrößern: {{d.iconAlt}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; cursor: zoom-in; border-radius: 6px"><img src="{{d.icon}}" alt="{{d.iconAlt}}" title="{{d.iconAlt}}" width="48" height="48" loading="lazy" style="display: block; width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid {{c.rule}}; background: {{c.paper}}"></button>
 </sc-if>
 </li>
 </sc-for>
@@ -423,6 +423,21 @@ button{touch-action:manipulation}
 <button type="button" onClick="{{reopenIntro}}" style="margin-top: 8px; height: 48px; border: 1px solid {{c.ink}}; border-radius: 8px; background: transparent; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Hinweise zu LA+ und Speichern</button>
 <button type="button" onClick="{{closeSettings}}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 8px; background: {{c.ink}}; color: {{c.paper}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Fertig</button>
 </section>
+</div>
+</sc-if>
+
+<sc-if value="{{ikone.open}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-labelledby="ikone-titel" onClick="{{ikone.close}}" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: rgba(20, 18, 16, 0.82)">
+<figure style="margin: 0; max-width: 480px; width: 100%; max-height: 100%; display: flex; flex-direction: column; gap: 12px; background: {{c.paper}}; color: {{c.ink}}; border-radius: 14px; padding: 14px; box-sizing: border-box; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<span id="ikone-titel" style="font-size: 22px; font-weight: 600; line-height: 1.2; padding: 6px 0 0 4px">{{ikone.name}}</span>
+<button type="button" aria-label="Bild schließen" style="flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: {{c.ink}}; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<img src="{{ikone.src}}" alt="{{ikone.alt}}" style="display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 6px">
+<figcaption style="padding: 0 4px 4px; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: {{c.muted}}">{{ikone.alt}}</figcaption>
+</figure>
 </div>
 </sc-if>
 
@@ -497,14 +512,14 @@ button{touch-action:manipulation}
 <p style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; margin: 0">Android</p>
 <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.45"><sc-for list="{{androidSteps}}" as="t"><li>{{t}}</li></sc-for></ol>
 </sc-if>
-<p style="font-size: 18px; line-height: 1.45; margin: 0"><strong style="font-weight: 600">Wichtig:</strong> Öffne die App danach einmal vom Home-Bildschirm aus und lass sie mit Internet offen, bis unter „Offline“ in den Einstellungen alle 60 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0"><strong style="font-weight: 600">Wichtig:</strong> Öffne die App danach einmal vom Home-Bildschirm aus und lass sie mit Internet offen, bis unter „Offline“ in den Einstellungen alle 158 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz.</p>
 <sc-if value="{{hasOffline}}"><p role="status" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.4; margin: 0; padding: 10px 12px; border: 1px solid {{c.rule}}; border-radius: 8px; color: {{c.muted}}">Stand: {{offlineText}}</p></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{introInstalled}}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">Offline beten</span>
-<p style="font-size: 18px; line-height: 1.45; margin: 0">Die App ist auf deinem Gerät. Lass sie jetzt mit Internet offen, bis alle 60 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz. Den Stand siehst du auch später in den Einstellungen unter „Offline“.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">Die App ist auf deinem Gerät. Lass sie jetzt mit Internet offen, bis alle 158 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz. Den Stand siehst du auch später in den Einstellungen unter „Offline“.</p>
 <sc-if value="{{hasOffline}}"><p role="status" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.4; margin: 0; padding: 10px 12px; border: 1px solid {{c.rule}}; border-radius: 8px; color: {{c.muted}}">Stand: {{offlineText}}</p></sc-if>
 </div>
 </sc-if>
