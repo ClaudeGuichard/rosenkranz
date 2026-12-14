@@ -273,7 +273,7 @@ var TX = {
   },
   fatima: {
     de: ['O mein Jesus,', 'verzeih uns unsere Sünden,', 'bewahre uns vor dem Feuer der Hölle,', 'führe alle Seelen in den Himmel,', 'besonders jene,', 'die deiner Barmherzigkeit am meisten bedürfen.'],
-    la: ['Dómine Iésu,', 'dimítte nóbis débita nóstra,', 'sálva nos ab ígne inferióri,', 'perdúc in caélum ómnes ánimas,', 'praesértim éas,',
+    la: ['Dómine Iésu,', 'dimítte nóbis débita nóstra,', 'sálva nos ab ígne inférni,', 'perdúc in caélum ómnes ánimas,', 'praesértim éas,',
       'quae misericórdiae túae máxime índigent.', 'Ámen.']
   },
   salve: {
@@ -621,6 +621,7 @@ class Component extends DCLogic {
       var counted = (s.key === 'ave' || s.key === 'betr') && perlenOn && q >= tagIdx('d' + s.dec + '-ave-0') && q < tagIdx('d' + s.dec + '-ave-0') + cnt;
       var done = q < curK || counted || (inGroup && q - groupFrom < cnt);
       var col = isCur || done || inGroup ? c.accentFill : c.rule;
+      el.st = isCur ? 'cur' : (done ? 'done' : (inGroup ? 'group' : 'todo'));
       var dims = { cross: ['min(8px, 2.2vw)', '10px'], big: ['min(7px, 1.9vw)', 'min(7px, 1.9vw)'], small: ['min(4px, 1.1vw)', 'min(4px, 1.1vw)'],
         medal: ['min(6px, 1.6vw)', 'min(6px, 1.6vw)'], link: ['min(5px, 1.3vw)', '2px'] }[el.kind];
       var extra = '';
@@ -631,6 +632,37 @@ class Component extends DCLogic {
       return { w: dims[0], h: dims[1], r: el.kind === 'small' || el.kind === 'big' ? '50%' : (el.kind === 'link' ? '1px' : '1px'),
         bg: el.kind === 'cross' ? 'transparent' : col, ring: c.accentFill + '4D', cls: isCur ? (el.kind === 'cross' ? 'rk-x' : 'rk-cur') : '', extra: extra };
     });
+
+    // Rosenkranz als Bild oben: zeigt, an welcher Perle man gerade ist
+    var kb = P.kranzbild ?? 'auto';
+    var showKranz = !betr && s.key !== 'ansage' && (kb === 'rosenkranz' || (kb === 'auto' && mode === 'anf'));
+    var kranz = [], kranzCross = c.ink;
+    if (showKranz) {
+      var KP = { kreuz: [50, 132, 'cross'], 'o-pater': [50, 121.5, 'big'], 'o-end': [50, 103.8, 'mark'], 'd0-pater': [50, 99, 'big'], close: [50, 92.4, 'medal'] };
+      for (var ko = 0; ko < 3; ko++) KP['o-ave-' + ko] = [50, 116 - ko * 4.4, 'small'];
+      var seq = [];
+      for (var kd = 0; kd < 5; kd++) { if (kd > 0) seq.push('d' + kd + '-pater'); for (var ka = 0; ka < 10; ka++) seq.push('d' + kd + '-ave-' + ka); }
+      var tOf = function (j) { return (j + 1.5) / (seq.length - 1 + 3); };
+      var onRing = function (t) { var th = (90 - 360 * t) * Math.PI / 180; return [50 + 40 * Math.cos(th), 50 + 40 * Math.sin(th)]; };
+      seq.forEach(function (t, j) { var pt = onRing(tOf(j)); KP[t] = [pt[0], pt[1], t.indexOf('pater') > 0 ? 'big' : 'small']; });
+      for (var ke = 0; ke < 5; ke++) { var lj = seq.indexOf('d' + ke + '-ave-9'); var pe = onRing(ke < 4 ? (tOf(lj) + tOf(lj + 1)) / 2 : (tOf(lj) + 1) / 2); KP['d' + ke + '-end'] = [pe[0], pe[1], 'mark']; }
+      var SZ = { small: 3.8, big: 5.8, medal: 5.8, mark: 3.2 };
+      chainEls.forEach(function (el) {
+        var pos = KP[el.tag]; if (!pos) return;
+        var kind = pos[2], st = el.st;
+        if (kind === 'cross') { kranzCross = st === 'cur' ? c.accentFill : c.ink; return; }
+        if (kind === 'mark' && st !== 'cur') return;
+        var d = SZ[kind], big = kind === 'big' || kind === 'medal';
+        var bg = st === 'cur' || st === 'group' ? c.accentFill : (big ? c.accentFill : c.ink);
+        var op = st === 'cur' || st === 'done' ? '1' : (st === 'group' ? '0.75' : (big ? '0.4' : '0.28'));
+        kranz.push({ l: (pos[0] - d / 2) + '%', t: ((pos[1] - d / 2) / 140 * 100) + '%', w: d + '%',
+          r: kind === 'medal' ? '30%' : '50%', bg: kind === 'mark' ? 'transparent' : bg, op: op,
+          extra: kind === 'mark' ? 'border: 2px solid ' + c.accentFill + ';' : '',
+          cls: st === 'cur' ? 'rk-cur' : '', ring: c.accentFill + '55' });
+      });
+    }
+    var kranzCaption = s.part === 'open' ? 'Eröffnung · ' + s.de : s.part === 'close' ? 'Abschluss · ' + s.de
+      : (s.dec + 1) + '. Gesätz · ' + (s.key === 'ave' && perlenOn ? Math.min(cnt + 1, 10) + '. ' : '') + s.de;
 
     var beadsArr = [];
     if (s.beads) for (var b = 0; b < s.beads; b++) beadsArr.push({ fill: b < cnt ? c.accentText : 'transparent' });
@@ -652,7 +684,8 @@ class Component extends DCLogic {
       toggleLang: function () { self.setState({ lang: { de: 'la', la: 'la+', 'la+': 'de' }[langSel] }); },
       progress: Math.round((i + 1) / N * 100) + '%',
       chain: chain,
-      hasImage: !!key, noImage: !key,
+      hasImage: !!key && !showKranz, noImage: !key && !showKranz,
+      hasKranz: showKranz, kranz: kranz, kranzCross: kranzCross, kranzString: c.muted, kranzCaption: kranzCaption,
       img: key ? { src: IMG[key], alt: CREDIT[key][0] + ', ' + CREDIT[key][1], count: 'Bild ' + (vIdx + 1) + ' von 3' } : { src: '', alt: '', count: '' },
       nextImage: function () { var u = {}; for (var k in vars) u[k] = vars[k]; u[s.dec] = (vIdx + 1) % 3; self.setState({ vars: u }); },
       hasRef: s.key === 'ansage',
@@ -710,7 +743,7 @@ class Component extends DCLogic {
       next: function () { toTop(); self.setState({ step: Math.min(N - 1, i + 1) }); },
       nextLabel: betr ? (s.key === 'betr-open' ? 'Zum ersten Geheimnis' : (steps[i + 1] && steps[i + 1].key === 'betr-close' ? 'Zum Abschluss' : 'Nächstes Geheimnis')) : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
       rootW: P.vollbild ? 'min(100vw, 480px)' : '390px',
-      layoutCls: P.vollbild ? (key ? 'rk-gb rk-gb-img' : 'rk-gb') : '',
+      layoutCls: P.vollbild ? ((key || showKranz) ? 'rk-gb rk-gb-img' : 'rk-gb') : '',
       rootH: P.vollbild ? '100%' : '844px',
       notLast: i < N - 1, isLast: i === N - 1,
       hasClose: hasClose, noClose: !hasClose,
@@ -857,7 +890,7 @@ var PRAYERS = [
     pairs: [
       ['O mein Jesus,', 'Dómine Iésu,'],
       ['verzeih uns unsere Sünden,', 'dimítte nóbis débita nóstra,'],
-      ['bewahre uns vor dem Feuer der Hölle,', 'sálva nos ab ígne inferióri,'],
+      ['bewahre uns vor dem Feuer der Hölle,', 'sálva nos ab ígne inférni,'],
       ['führe alle Seelen in den Himmel,', 'perdúc in caélum ómnes ánimas,'],
       ['besonders jene,', 'praesértim éas,'],
       ['die deiner Barmherzigkeit am meisten bedürfen.', 'quae misericórdiae túae máxime índigent.'],
@@ -928,9 +961,14 @@ class Component extends DCLogic {
     var sysDark = false;
     try { sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) {}
     var dark = themePref === 'dunkel' || (themePref === 'system' && sysDark);
+    // Farbe der Zeit im Kirchenjahr wie im Gebet
+    var litOn = P.liturgischeFarbe === true || P.liturgischeFarbe === 'true';
+    var LIT = { jahreskreis: 'gruen', weihnachtszeit: 'weiss', osterzeit: 'weiss', advent: 'violett', fastenzeit: 'violett', triduum: 'rot' };
+    var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'], violett: ['#5E3A78', '#5E3A78', '#C2A5DB', '#6A4386'] };
+    var AC = ACCENTS[litOn ? (LIT[P.season ?? 'jahreskreis'] || 'gruen') : 'rot'];
     var c = dark
-      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', trackOff: '#5A544B', accentText: '#E8907F', accentFill: '#A8352A' }
-      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', trackOff: '#B8AFA2', accentText: '#9E2A20', accentFill: '#9E2A20' };
+      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', trackOff: '#5A544B', accentText: AC[2], accentFill: AC[3] }
+      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', trackOff: '#B8AFA2', accentText: AC[0], accentFill: AC[1] };
     var seg = function (opts, cur, key) {
       return opts.map(function (o) {
         var on = o[0] === cur;
@@ -1783,6 +1821,9 @@ class Component extends DCLogic {
       pronAttr: pronOn ? pronStyle : 'aus',
       pronStyle: pronStyle,
       themes: seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['system', 'System']], themePref, 'theme'),
+      kranzBild: S.kranzBild || 'auto',
+      kranzOpts: seg([['auto', 'Automatisch'], ['bild', 'Bild'], ['rosenkranz', 'Rosenkranz']], S.kranzBild || 'auto', 'kranzBild'),
+      kranzHint: { auto: 'Im Modus Anfänger zeigt die App oben einen Rosenkranz, auf dem du siehst, an welcher Perle du gerade bist. Sonst steht dort das Bild zum Geheimnis.', bild: 'Oben steht immer das Bild zum Geheimnis.', rosenkranz: 'Oben steht immer der Rosenkranz mit deiner Position. Das Bild zum Geheimnis erscheint nur noch bei der Ansage des Geheimnisses.' }[S.kranzBild || 'auto'],
       pronOn: pronOn,
       pronStyles: seg([['ro', 'Römisch'], ['de', 'Deutsch']], pronStyle, 'pronStyle'),
       pronStyleHint: 'Wählst du oben LA+, steht unter jedem lateinischen Text, wie er gesprochen wird; betonte Silben tragen einen Akzent. ' + (pronStyle === 'ro' ? 'Römisch: italienische Kirchenaussprache, caeli wie „tschéli“.' : 'Deutsch: Schultradition, caeli wie „zäli“.'),
@@ -1861,7 +1902,7 @@ class Component extends DCLogic {
 }
 
 return Component;
-})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats", "perlenBetr"]);
+})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats", "perlenBetr", "kranzBild"]);
 DC.mount('Main', document.getElementById('app'));
 RK_NAV.sync();
 

@@ -336,7 +336,7 @@ button{touch-action:manipulation}
 
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; justify-content: center; box-sizing: border-box; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: {{c.paper}}">
-<dc-import name="Gebet" vollbild="ja" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
+<dc-import name="Gebet" vollbild="ja" kranzbild="{{kranzBild}}" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
 </div>
 </sc-if>
 
@@ -392,6 +392,15 @@ button{touch-action:manipulation}
 <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="flex: 1 1 0; height: 44px; border: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; cursor: pointer">{{o.label}}</button>
 </sc-for>
 </div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid {{c.rule}}">
+<span id="opt-kranzbild" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600">Oben im Gebet</span>
+<div role="group" aria-labelledby="opt-kranzbild" style="display: flex; border: 1px solid {{c.ink}}; border-radius: 8px; overflow: hidden">
+<sc-for list="{{kranzOpts}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="flex: 1 1 0; min-width: 0; height: 44px; border: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; cursor: pointer">{{o.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 16px; line-height: 1.4; color: {{c.muted}}">{{kranzHint}}</span>
 </div>
 <sc-for list="{{toggles}}" as="o" hint-placeholder-count="2">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid {{c.rule}}">
@@ -475,7 +484,7 @@ button{touch-action:manipulation}
 
 <sc-if value="{{bilingualOpen}}">
 <div style="overscroll-behavior: contain; position: fixed; z-index: 22; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; display: flex; justify-content: center; background: {{c.paper}}">
-<dc-import name="Zweisprachig" vollbild="ja" erscheinungsbild="{{themePref}}" aussprache="{{bilingualPron}}" aussprache-stil="{{pronStyle}}" on-close="{{closeBilingual}}"></dc-import>
+<dc-import name="Zweisprachig" vollbild="ja" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" aussprache="{{bilingualPron}}" aussprache-stil="{{pronStyle}}" on-close="{{closeBilingual}}"></dc-import>
 </div>
 </sc-if>
 
@@ -618,6 +627,7 @@ button{touch-action:manipulation}
   .rk-gb .rk-gb-head, .rk-gb .rk-gb-foot { padding-left: max(16px, calc((100vw - 680px) / 2)) !important; padding-right: max(16px, calc((100vw - 680px) / 2)) !important; }
   .rk-gb .rk-gb-body, .rk-gb .rk-gb-noimg { padding-left: max(20px, calc((100vw - 640px) / 2)) !important; padding-right: max(20px, calc((100vw - 640px) / 2)) !important; }
   .rk-gb .rk-gb-fig img { max-height: 46vh; }
+  .rk-gb .rk-kranz-box { height: clamp(240px, 36vh, 420px) !important; }
 }
 /* Querformat auf Tablets: Bild links über die ganze Höhe, Gebet rechts */
 @media (min-width: 900px) and (orientation: landscape) {
@@ -629,6 +639,7 @@ button{touch-action:manipulation}
   .rk-gb-img .rk-gb-main { display: contents !important; }
   .rk-gb-img .rk-gb-fig { grid-column: 1; grid-row: 1 / span 3; min-height: 0; justify-content: center; gap: 0 !important; border-right: 1px solid var(--rk-rule); background: var(--rk-imgbg); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
   .rk-gb-img .rk-gb-fig img { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+  .rk-gb-img .rk-kranz-box { height: min(78vh, 640px) !important; }
   .rk-gb-img .rk-gb-body { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
   .rk-gb-img .rk-gb-foot { grid-column: 2; grid-row: 3; }
 }
@@ -666,6 +677,22 @@ button{touch-action:manipulation}
 <figcaption style="min-width: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 11px; line-height: 1.35; color: {{c.muted}}">{{img.count}} · {{img.alt}}</figcaption>
 <button type="button" onClick="{{nextImage}}" style="flex: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: {{c.accentText}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">Anderes Bild</button>
 </div>
+</figure>
+</sc-if>
+<sc-if value="{{hasKranz}}" hint-placeholder-val="{{ false }}">
+<figure class="rk-gb-fig rk-kranz" style="margin: 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 16px 8px; background: {{c.rule2}}">
+<div class="rk-kranz-box" role="img" aria-label="Rosenkranz: {{kranzCaption}}" style="position: relative; height: clamp(210px, 34vh, 340px); aspect-ratio: 100 / 140; max-width: 100%">
+<svg aria-hidden="true" viewBox="0 0 100 140" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible">
+<circle cx="50" cy="50" r="40" fill="none" stroke="{{kranzString}}" stroke-opacity="0.55" stroke-width="0.5"></circle>
+<line x1="50" y1="90" x2="50" y2="126" stroke="{{kranzString}}" stroke-opacity="0.55" stroke-width="0.5"></line>
+<rect x="48.7" y="125.5" width="2.6" height="13" rx="0.4" fill="{{kranzCross}}"></rect>
+<rect x="45.2" y="128.6" width="9.6" height="2.6" rx="0.4" fill="{{kranzCross}}"></rect>
+</svg>
+<sc-for list="{{kranz}}" as="p" hint-placeholder-count="60">
+<span class="{{p.cls}}" style="position: absolute; left: {{p.l}}; top: {{p.t}}; width: {{p.w}}; aspect-ratio: 1 / 1; box-sizing: border-box; border-radius: {{p.r}}; background: {{p.bg}}; opacity: {{p.op}}; {{p.extra}} --rk-ring: {{p.ring}}"></span>
+</sc-for>
+</div>
+<figcaption style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; line-height: 1.35; color: {{c.muted}}; text-align: center">{{kranzCaption}}</figcaption>
 </figure>
 </sc-if>
 <sc-if value="{{noImage}}" hint-placeholder-val="{{ false }}">
