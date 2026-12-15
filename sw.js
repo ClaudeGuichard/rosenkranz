@@ -2,7 +2,7 @@
 // Kern (Seite, Code, Schriften, Symbole) wird bei der Installation komplett gespeichert.
 // Bilder liegen in einem eigenen Speicher und werden einzeln nachgeladen; ein
 // Abbruch (z. B. App geschlossen) setzt beim nächsten Start dort fort.
-var CORE_CACHE = 'rosenkranz-kern-c337503142';
+var CORE_CACHE = 'rosenkranz-kern-a6def34896';
 var IMG_CACHE = 'rosenkranz-bilder-1';
 var CORE = [
 "./",
@@ -38,7 +38,7 @@ var IMGS = [
 "img/freud-3-b.jpg",
 "img/freud-3-c.jpg",
 "img/freud-4-a.jpg",
-"img/freud-4-b.jpg",
+"img/freud-4-b2.jpg",
 "img/freud-4-c.jpg",
 "img/freud-5-a.jpg",
 "img/freud-5-b.jpg",

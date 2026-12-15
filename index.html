@@ -336,7 +336,7 @@ button{touch-action:manipulation}
 
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; justify-content: center; box-sizing: border-box; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: {{c.paper}}">
-<dc-import name="Gebet" vollbild="ja" kranzbild="{{kranzBild}}" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
+<dc-import name="Gebet" vollbild="ja" kranzbild="{{kranzBild}}" vorbeten="{{vorbetenOn}}" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
 </div>
 </sc-if>
 
@@ -728,17 +728,22 @@ button{touch-action:manipulation}
 </sc-if>
 
 <sc-if value="{{showFlow}}" hint-placeholder-val="{{ false }}">
-<p style="margin: 0; font-size: 19px; line-height: 1.5; text-wrap: pretty"><sc-for list="{{lines}}" as="l" hint-placeholder-count="12"><span style="color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}} </span></sc-for></p>
+<p style="margin: 0; font-size: 19px; line-height: 1.5; text-wrap: pretty"><sc-for list="{{lines}}" as="l" hint-placeholder-count="12"><sc-if value="{{l.isLabel}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin: 0 0 2px; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{l.color}}">{{l.label}}</span></sc-if><sc-if value="{{l.isText}}" hint-placeholder-val="{{ true }}"><span style="color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}} </span></sc-if></sc-for></p>
 </sc-if>
 <sc-if value="{{showLineList}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: {{lineGap}}">
 <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
+<sc-if value="{{l.isLabel}}" hint-placeholder-val="{{ false }}">
+<span style="display: block; margin: {{l.labelMargin}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{l.color}}">{{l.label}}</span>
+</sc-if>
+<sc-if value="{{l.isText}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: {{lineSize}}; line-height: 1.35; color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}}</span>
 <sc-if value="{{l.hasPron}}" hint-placeholder-val="{{ false }}">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{c.muted}}">{{l.pron}}</span>
 </sc-if>
 </div>
+</sc-if>
 </sc-for>
 </div>
 </sc-if>

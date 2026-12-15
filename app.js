@@ -376,7 +376,7 @@ var IMG = {
 "freud-1-a":'img/freud-1-a.jpg',"freud-1-b":'img/freud-1-b.jpg',"freud-1-c":'img/freud-1-c.jpg',
 "freud-2-a":'img/freud-2-a.jpg',"freud-2-b":'img/freud-2-b.jpg',"freud-2-c":'img/freud-2-c.jpg',
 "freud-3-a":'img/freud-3-a.jpg',"freud-3-b":'img/freud-3-b.jpg',"freud-3-c":'img/freud-3-c.jpg',
-"freud-4-a":'img/freud-4-a.jpg',"freud-4-b":'img/freud-4-b.jpg',"freud-4-c":'img/freud-4-c.jpg',
+"freud-4-a":'img/freud-4-a.jpg',"freud-4-b":'img/freud-4-b2.jpg',"freud-4-c":'img/freud-4-c.jpg',
 "freud-5-a":'img/freud-5-a.jpg',"freud-5-b":'img/freud-5-b.jpg',"freud-5-c":'img/freud-5-c.jpg',
 "licht-1-a":'img/licht-1-a.jpg',"licht-1-b":'img/licht-1-b.jpg',"licht-1-c":'img/licht-1-c.jpg',
 "licht-2-a":'img/licht-2-a.jpg',"licht-2-b":'img/licht-2-b.jpg',"licht-2-c":'img/licht-2-c.jpg',
@@ -398,7 +398,7 @@ var CREDIT = {
 "freud-1-a":["Fra Angelico","Verkündigung, Prado, Madrid"],"freud-1-b":["Leonardo da Vinci","Verkündigung, Uffizien, Florenz"],"freud-1-c":["Henry Ossawa Tanner","Die Verkündigung, Philadelphia Museum of Art"],
 "freud-2-a":["Domenico Ghirlandaio","Heimsuchung, Louvre, Paris"],"freud-2-b":["Jacopo Pontormo","Heimsuchung, Carmignano"],"freud-2-c":["Rogier van der Weyden","Heimsuchung"],
 "freud-3-a":["Sandro Botticelli","Mystische Geburt, National Gallery, London"],"freud-3-b":["Geertgen tot Sint Jans","Geburt Christi bei Nacht"],"freud-3-c":["Gerard van Honthorst","Anbetung der Hirten (1622)"],
-"freud-4-a":["Andrea Mantegna","Darstellung im Tempel"],"freud-4-b":["Giovanni Bellini","Darstellung im Tempel, Querini Stampalia, Venedig"],"freud-4-c":["Stefan Lochner","Darbringung im Tempel (1447)"],
+"freud-4-a":["Andrea Mantegna","Darstellung im Tempel, Gemäldegalerie, Berlin"],"freud-4-b":["Ambrogio Lorenzetti","Darstellung im Tempel (1342), Uffizien, Florenz"],"freud-4-c":["Stefan Lochner","Darbringung im Tempel (1447)"],
 "freud-5-a":["Duccio di Buoninsegna","Jesus unter den Schriftgelehrten"],"freud-5-b":["Albrecht Dürer","Der zwölfjährige Jesus unter den Schriftgelehrten"],"freud-5-c":["William Holman Hunt","Die Auffindung des Erlösers im Tempel"],
 "licht-1-a":["Piero della Francesca","Taufe Christi, National Gallery, London"],"licht-1-b":["Verrocchio und Leonardo","Taufe Christi, Uffizien, Florenz"],"licht-1-c":["Gerard David","Taufe Christi (Triptychon des Jan des Trompes)"],
 "licht-2-a":["Paolo Veronese","Die Hochzeit zu Kana, Louvre, Paris"],"licht-2-b":["Giotto","Hochzeit zu Kana, Cappella degli Scrovegni, Padua"],"licht-2-c":["Gerard David","Die Hochzeit zu Kana"],
@@ -523,7 +523,7 @@ class Component extends DCLogic {
 
     var mk = function (raw, em) {
       var showP = la && pronMode !== 'aus';
-      return { text: la ? plain(raw) : raw, hasPron: showP, pron: showP ? pron(raw, pronMode) : '', color: em ? c.accentText : c.ink, weight: em ? '500' : '400' };
+      return { text: la ? plain(raw) : raw, hasPron: showP, pron: showP ? pron(raw, pronMode) : '', color: em ? c.accentText : c.ink, weight: em ? '500' : '400', isLabel: false, isText: true, label: '' };
     };
     var lines = [];
     var mystLine = '', refLine = '';
@@ -552,6 +552,7 @@ class Component extends DCLogic {
         A.push(mk(DEC_LA[m][s.dec] + '.', true));
       }
       lines = A.concat(B);
+      var aveSplit = A.length;
     } else if (s.key === 'betr-open') {
       mystLine = la ? 'Signum Crucis, Credo, Pater Noster, tria Ave Maria, Gloria Patri' : 'Kreuzzeichen, Glaubensbekenntnis, Vaterunser, drei Ave Maria für Glaube, Hoffnung und Liebe, Ehre sei dem Vater';
       lines = [mk(la ? 'Credo' : 'Glaubensbekenntnis', true)].concat(TX.credo[lang].map(function (l) { return mk(l, false); }));
@@ -563,6 +564,21 @@ class Component extends DCLogic {
     } else if (TX[s.key]) {
       lines = TX[s.key][lang].map(function (l) { return mk(l, false); });
     }
+
+    // Vorbeten: Gebete in Vorbeter und Antwort aller teilen (nicht in der Betrachtung)
+    var vorbeten = (P.vorbeten === true || P.vorbeten === 'true') && !betr && lines.length > 0;
+    if (vorbeten) {
+      var cut = -1;
+      if (s.key === 'ave') cut = aveSplit;
+      else if (s.key === 'pater') cut = 5;
+      else if (s.key === 'gloria') cut = 3;
+      var lab = function (t) { return { text: t, label: t, isLabel: true, isText: false, hasPron: false, pron: '', color: c.muted, weight: '600' }; };
+      if (s.key === 'ansage') lines = [lab('Vorbeter')].concat(lines);
+      else if (cut > 0) lines = [lab('Vorbeter')].concat(lines.slice(0, cut), [lab('Alle')], lines.slice(cut));
+      else lines = [lab('Alle')].concat(lines);
+    }
+    var firstLab = true;
+    lines.forEach(function (l) { if (l.isLabel) { l.labelMargin = firstLab ? '0 0 2px' : '12px 0 2px'; firstLab = false; } });
 
     // Lange Gebete (Credo, Salve Regina, Michaelsgebet) als Fließtext, damit man sie auf einen Blick lesen kann.
     // Mit Aussprachehilfe bleiben sie zeilenweise, weil die Umschrift unter jeder Zeile steht.
@@ -1715,6 +1731,7 @@ class Component extends DCLogic {
     var michaelOn = S.michael !== undefined ? S.michael : false;
     var statsOn = S.stats !== undefined ? S.stats : true;
     var einschubLaOn = S.einschubLa !== undefined ? S.einschubLa : false;
+    var vorbetenOn = S.vorbeten !== undefined ? S.vorbeten : false;
     var toggles = [
       { id: 'opt-rhythmus', key: 'alt', on: alt, label: 'Alter Rhythmus',
         desc: 'Wochenplan vor 2002: Montag und Donnerstag freudenreich, Dienstag und Freitag schmerzhaft, Mittwoch, Samstag und Sonntag glorreich. Ohne lichtreiche Geheimnisse.' },
@@ -1726,6 +1743,8 @@ class Component extends DCLogic {
         desc: 'Beim Ave Maria zehn Perlen zum Mitzählen anzeigen. Ausgeschaltet zählst du selbst, zum Beispiel mit deinem eigenen Rosenkranz.' },
       { id: 'opt-perlen-betr', key: 'perlenBetr', on: perlenBetrOn, label: 'Perlenzähler in der Betrachtung',
         desc: 'Auch im Modus Betrachtung zehn Perlen zum Mitzählen anzeigen. Standardmäßig aus, damit nichts vom Bild ablenkt.' },
+      { id: 'opt-vorbeten', key: 'vorbeten', on: vorbetenOn, label: 'Vorbeten',
+        desc: 'Teilt die Gebete in Vorbeter und Antwort aller, wie beim gemeinsamen Beten in der Kirche oder in der Familie. Beim Ave Maria betet der Vorbeter bis zum Geheimnis, alle antworten mit „Heilige Maria“.' },
       { id: 'opt-fatima', key: 'fatima', on: fatimaOn, label: 'Fatima-Gebet',
         desc: 'Nach jedem Ehre sei dem Vater das Gebet „O mein Jesus“. Verbreiteter Brauch, aber kein fester Teil des Rosenkranzes.' },
       { id: 'opt-salve', key: 'salve', on: salveOn, label: 'Salve Regina',
@@ -1852,7 +1871,7 @@ class Component extends DCLogic {
       openSettings: function () { RK_NAV.openOverlay(function () { self.setState({ settings: false }); }); self.setState({ settings: true }); },
       closeSettings: function () { RK_NAV.closeOverlay(); self.setState({ settings: false }); },
       toggles: toggles,
-      perlenOn: perlenOn, perlenGebet: mode === 'betr' ? perlenBetrOn : perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn, einschubLaOn: einschubLaOn,
+      perlenOn: perlenOn, perlenGebet: mode === 'betr' ? perlenBetrOn : perlenOn, fatimaOn: fatimaOn, salveOn: salveOn, michaelOn: michaelOn, einschubLaOn: einschubLaOn, vorbetenOn: vorbetenOn,
       t: t,
       lang: lang,
       langs: langs,
@@ -1902,7 +1921,7 @@ class Component extends DCLogic {
 }
 
 return Component;
-})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats", "perlenBetr", "kranzBild"]);
+})(), ["lang", "mode", "theme", "lit", "pronStyle", "alt", "trad", "cal62", "introSeen", "perlen", "fatima", "salve", "michael", "einschubLa", "remindHour", "stats", "perlenBetr", "kranzBild", "vorbeten"]);
 DC.mount('Main', document.getElementById('app'));
 RK_NAV.sync();
 
@@ -1922,7 +1941,7 @@ RK_NAV.sync();
 // Offline-Betrieb: Grundgerüst sofort, Bilder nach und nach (auch über mehrere Starts)
 (function () {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-  var IMGS = ["img/freud-1-a.jpg", "img/freud-1-b.jpg", "img/freud-1-c.jpg", "img/freud-2-a.jpg", "img/freud-2-b.jpg", "img/freud-2-c.jpg", "img/freud-3-a.jpg", "img/freud-3-b.jpg", "img/freud-3-c.jpg", "img/freud-4-a.jpg", "img/freud-4-b.jpg", "img/freud-4-c.jpg", "img/freud-5-a.jpg", "img/freud-5-b.jpg", "img/freud-5-c.jpg", "img/glor-1-a.jpg", "img/glor-1-b.jpg", "img/glor-1-c.jpg", "img/glor-2-a.jpg", "img/glor-2-b.jpg", "img/glor-2-c.jpg", "img/glor-3-a.jpg", "img/glor-3-b.jpg", "img/glor-3-c.jpg", "img/glor-4-a.jpg", "img/glor-4-b.jpg", "img/glor-4-c.jpg", "img/glor-5-a.jpg", "img/glor-5-b.jpg", "img/glor-5-c.jpg", "img/heilige/00.jpg", "img/heilige/01.jpg", "img/heilige/02.jpg", "img/heilige/03.jpg", "img/heilige/04.jpg", "img/heilige/05.jpg", "img/heilige/06.jpg", "img/heilige/07.jpg", "img/heilige/08.jpg", "img/heilige/09.jpg", "img/heilige/10.jpg", "img/heilige/11.jpg", "img/heilige/12.jpg", "img/heilige/13.jpg", "img/heilige/14.jpg", "img/heilige/15.jpg", "img/heilige/16.jpg", "img/heilige/17.jpg", "img/heilige/18.jpg", "img/heilige/19.jpg", "img/heilige/20.jpg", "img/heilige/21.jpg", "img/heilige/22.jpg", "img/heilige/23.jpg", "img/heilige/24.jpg", "img/heilige/25.jpg", "img/heilige/26.jpg", "img/heilige/27.jpg", "img/heilige/28.jpg", "img/heilige/29.jpg", "img/heilige/30.jpg", "img/heilige/31.jpg", "img/heilige/32.jpg", "img/heilige/33.jpg", "img/heilige/34.jpg", "img/heilige/35.jpg", "img/heilige/36.jpg", "img/heilige/37.jpg", "img/heilige/38.jpg", "img/heilige/39.jpg", "img/heilige/40.jpg", "img/heilige/41.jpg", "img/heilige/42.jpg", "img/heilige/43.jpg", "img/heilige/44.jpg", "img/heilige/45.jpg", "img/heilige/46.jpg", "img/heilige/47.jpg", "img/heilige/48.jpg", "img/heilige/gross/00.jpg", "img/heilige/gross/01.jpg", "img/heilige/gross/02.jpg", "img/heilige/gross/03.jpg", "img/heilige/gross/04.jpg", "img/heilige/gross/05.jpg", "img/heilige/gross/06.jpg", "img/heilige/gross/07.jpg", "img/heilige/gross/08.jpg", "img/heilige/gross/09.jpg", "img/heilige/gross/10.jpg", "img/heilige/gross/11.jpg", "img/heilige/gross/12.jpg", "img/heilige/gross/13.jpg", "img/heilige/gross/14.jpg", "img/heilige/gross/15.jpg", "img/heilige/gross/16.jpg", "img/heilige/gross/17.jpg", "img/heilige/gross/18.jpg", "img/heilige/gross/19.jpg", "img/heilige/gross/20.jpg", "img/heilige/gross/21.jpg", "img/heilige/gross/22.jpg", "img/heilige/gross/23.jpg", "img/heilige/gross/24.jpg", "img/heilige/gross/25.jpg", "img/heilige/gross/26.jpg", "img/heilige/gross/27.jpg", "img/heilige/gross/28.jpg", "img/heilige/gross/29.jpg", "img/heilige/gross/30.jpg", "img/heilige/gross/31.jpg", "img/heilige/gross/32.jpg", "img/heilige/gross/33.jpg", "img/heilige/gross/34.jpg", "img/heilige/gross/35.jpg", "img/heilige/gross/36.jpg", "img/heilige/gross/37.jpg", "img/heilige/gross/38.jpg", "img/heilige/gross/39.jpg", "img/heilige/gross/40.jpg", "img/heilige/gross/41.jpg", "img/heilige/gross/42.jpg", "img/heilige/gross/43.jpg", "img/heilige/gross/44.jpg", "img/heilige/gross/45.jpg", "img/heilige/gross/46.jpg", "img/heilige/gross/47.jpg", "img/heilige/gross/48.jpg", "img/licht-1-a.jpg", "img/licht-1-b.jpg", "img/licht-1-c.jpg", "img/licht-2-a.jpg", "img/licht-2-b.jpg", "img/licht-2-c.jpg", "img/licht-3-a.jpg", "img/licht-3-b.jpg", "img/licht-3-c.jpg", "img/licht-4-a.jpg", "img/licht-4-b.jpg", "img/licht-4-c.jpg", "img/licht-5-a.jpg", "img/licht-5-b.jpg", "img/licht-5-c.jpg", "img/schmerz-1-a.jpg", "img/schmerz-1-b.jpg", "img/schmerz-1-c.jpg", "img/schmerz-2-a.jpg", "img/schmerz-2-b.jpg", "img/schmerz-2-c.jpg", "img/schmerz-3-a.jpg", "img/schmerz-3-b.jpg", "img/schmerz-3-c.jpg", "img/schmerz-4-a.jpg", "img/schmerz-4-b.jpg", "img/schmerz-4-c.jpg", "img/schmerz-5-a.jpg", "img/schmerz-5-b.jpg", "img/schmerz-5-c.jpg"];
+  var IMGS = ["img/freud-1-a.jpg", "img/freud-1-b.jpg", "img/freud-1-c.jpg", "img/freud-2-a.jpg", "img/freud-2-b.jpg", "img/freud-2-c.jpg", "img/freud-3-a.jpg", "img/freud-3-b.jpg", "img/freud-3-c.jpg", "img/freud-4-a.jpg", "img/freud-4-b2.jpg", "img/freud-4-c.jpg", "img/freud-5-a.jpg", "img/freud-5-b.jpg", "img/freud-5-c.jpg", "img/glor-1-a.jpg", "img/glor-1-b.jpg", "img/glor-1-c.jpg", "img/glor-2-a.jpg", "img/glor-2-b.jpg", "img/glor-2-c.jpg", "img/glor-3-a.jpg", "img/glor-3-b.jpg", "img/glor-3-c.jpg", "img/glor-4-a.jpg", "img/glor-4-b.jpg", "img/glor-4-c.jpg", "img/glor-5-a.jpg", "img/glor-5-b.jpg", "img/glor-5-c.jpg", "img/heilige/00.jpg", "img/heilige/01.jpg", "img/heilige/02.jpg", "img/heilige/03.jpg", "img/heilige/04.jpg", "img/heilige/05.jpg", "img/heilige/06.jpg", "img/heilige/07.jpg", "img/heilige/08.jpg", "img/heilige/09.jpg", "img/heilige/10.jpg", "img/heilige/11.jpg", "img/heilige/12.jpg", "img/heilige/13.jpg", "img/heilige/14.jpg", "img/heilige/15.jpg", "img/heilige/16.jpg", "img/heilige/17.jpg", "img/heilige/18.jpg", "img/heilige/19.jpg", "img/heilige/20.jpg", "img/heilige/21.jpg", "img/heilige/22.jpg", "img/heilige/23.jpg", "img/heilige/24.jpg", "img/heilige/25.jpg", "img/heilige/26.jpg", "img/heilige/27.jpg", "img/heilige/28.jpg", "img/heilige/29.jpg", "img/heilige/30.jpg", "img/heilige/31.jpg", "img/heilige/32.jpg", "img/heilige/33.jpg", "img/heilige/34.jpg", "img/heilige/35.jpg", "img/heilige/36.jpg", "img/heilige/37.jpg", "img/heilige/38.jpg", "img/heilige/39.jpg", "img/heilige/40.jpg", "img/heilige/41.jpg", "img/heilige/42.jpg", "img/heilige/43.jpg", "img/heilige/44.jpg", "img/heilige/45.jpg", "img/heilige/46.jpg", "img/heilige/47.jpg", "img/heilige/48.jpg", "img/heilige/gross/00.jpg", "img/heilige/gross/01.jpg", "img/heilige/gross/02.jpg", "img/heilige/gross/03.jpg", "img/heilige/gross/04.jpg", "img/heilige/gross/05.jpg", "img/heilige/gross/06.jpg", "img/heilige/gross/07.jpg", "img/heilige/gross/08.jpg", "img/heilige/gross/09.jpg", "img/heilige/gross/10.jpg", "img/heilige/gross/11.jpg", "img/heilige/gross/12.jpg", "img/heilige/gross/13.jpg", "img/heilige/gross/14.jpg", "img/heilige/gross/15.jpg", "img/heilige/gross/16.jpg", "img/heilige/gross/17.jpg", "img/heilige/gross/18.jpg", "img/heilige/gross/19.jpg", "img/heilige/gross/20.jpg", "img/heilige/gross/21.jpg", "img/heilige/gross/22.jpg", "img/heilige/gross/23.jpg", "img/heilige/gross/24.jpg", "img/heilige/gross/25.jpg", "img/heilige/gross/26.jpg", "img/heilige/gross/27.jpg", "img/heilige/gross/28.jpg", "img/heilige/gross/29.jpg", "img/heilige/gross/30.jpg", "img/heilige/gross/31.jpg", "img/heilige/gross/32.jpg", "img/heilige/gross/33.jpg", "img/heilige/gross/34.jpg", "img/heilige/gross/35.jpg", "img/heilige/gross/36.jpg", "img/heilige/gross/37.jpg", "img/heilige/gross/38.jpg", "img/heilige/gross/39.jpg", "img/heilige/gross/40.jpg", "img/heilige/gross/41.jpg", "img/heilige/gross/42.jpg", "img/heilige/gross/43.jpg", "img/heilige/gross/44.jpg", "img/heilige/gross/45.jpg", "img/heilige/gross/46.jpg", "img/heilige/gross/47.jpg", "img/heilige/gross/48.jpg", "img/licht-1-a.jpg", "img/licht-1-b.jpg", "img/licht-1-c.jpg", "img/licht-2-a.jpg", "img/licht-2-b.jpg", "img/licht-2-c.jpg", "img/licht-3-a.jpg", "img/licht-3-b.jpg", "img/licht-3-c.jpg", "img/licht-4-a.jpg", "img/licht-4-b.jpg", "img/licht-4-c.jpg", "img/licht-5-a.jpg", "img/licht-5-b.jpg", "img/licht-5-c.jpg", "img/schmerz-1-a.jpg", "img/schmerz-1-b.jpg", "img/schmerz-1-c.jpg", "img/schmerz-2-a.jpg", "img/schmerz-2-b.jpg", "img/schmerz-2-c.jpg", "img/schmerz-3-a.jpg", "img/schmerz-3-b.jpg", "img/schmerz-3-c.jpg", "img/schmerz-4-a.jpg", "img/schmerz-4-b.jpg", "img/schmerz-4-c.jpg", "img/schmerz-5-a.jpg", "img/schmerz-5-b.jpg", "img/schmerz-5-c.jpg"];
   // Neu zeichnen nur, wenn die Anzeige zu sehen ist (Hinweise am Anfang, Einstellungen), und nie während
   // der Finger auf dem Bildschirm liegt oder der Inhalt noch nachscrollt. Sonst bricht jedes Neuzeichnen
   // beim Herunterladen das Scrollen ab (iPhone, iPad).
