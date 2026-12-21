@@ -134,7 +134,7 @@ button{touch-action:manipulation}
 <div id="app"></div>
 <template id="tpl-Main">
 
-<div lang="de" style="width: 100%; max-width: 480px; min-height: 100vh; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 28px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px)); position: relative">
+<div lang="de" class="rk-st" style="width: 100%; max-width: 480px; min-height: 100vh; box-sizing: border-box; background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 28px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px)); position: relative">
 
 <header style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 48px">
 <sc-if value="{{menuRk}}" hint-placeholder-val="{{ false }}">
@@ -159,6 +159,21 @@ button{touch-action:manipulation}
 </sc-if>
 </header>
 
+<style>
+.rk-st-a, .rk-st-b { display: contents; }
+@media (min-width: 1024px) {
+  .rk-st { max-width: 1180px !important; display: grid !important; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); column-gap: 56px; align-items: start; padding-left: 40px !important; padding-right: 40px !important; }
+  .rk-st > header { grid-column: 1 / -1; }
+  .rk-st-a, .rk-st-b { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .rk-st-b { padding-top: 4px; }
+  .rk-st-b > footer { order: 9; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rk-st button, .rk-st a, .rk-gb button, .rk-zw button { transition: filter 120ms ease; }
+  .rk-st button:hover, .rk-st a:hover, .rk-gb button:hover, .rk-zw button:hover { filter: brightness(0.95); }
+}
+</style>
+<div class="rk-st-a">
 <sc-if value="{{showDate}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 10px">
 <sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
@@ -233,6 +248,8 @@ button{touch-action:manipulation}
 </section>
 </sc-if>
 
+</div>
+<div class="rk-st-b">
 <sc-if value="{{showSaint}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.muted}}">{{saintHeading}}</h2>
@@ -334,6 +351,7 @@ button{touch-action:manipulation}
 <button type="button" onClick="{{openAbout}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 16px; background: {{c.card}}; border: 1px solid {{c.rule}}; border-radius: 10px; color: {{c.ink}}; font-family: inherit; text-align: left; cursor: pointer"><span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-size: 21px; font-weight: 500; line-height: 1.2">Über den Rosenkranz</span><span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; color: {{c.muted}}">Wie das Gebet entstanden ist</span></span><span aria-hidden="true" style="flex: none; font-size: 24px; color: {{c.accentText}}">›</span></button>
 </sc-if>
 
+</div>
 <sc-if value="{{prayerOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; justify-content: center; box-sizing: border-box; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: {{c.paper}}">
 <dc-import name="Gebet" vollbild="ja" kranzbild="{{kranzBild}}" vorbeten="{{vorbetenOn}}" sprache="{{lang}}" modus="{{mode}}" geheimnis="{{sel}}" erscheinungsbild="{{themePref}}" liturgische-farbe="{{litOn}}" season="{{season}}" perlen="{{perlenGebet}}" fatima="{{fatimaOn}}" salve="{{salveOn}}" michael="{{michaelOn}}" einschub-latein="{{einschubLaOn}}" aussprache="{{pronAttr}}" aussprache-stil="{{pronStyle}}" on-close="{{closePrayer}}" hint-size="390px,844px"></dc-import>
@@ -506,13 +524,17 @@ button{touch-action:manipulation}
 
 <div style="display: flex; flex-direction: column; gap: 12px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">Perlenzähler</span>
-<p style="font-size: 18px; line-height: 1.45; margin: 0">Beim Ave Maria zeigt die App zehn Perlen, die du nach jedem Ave antippst. Wenn dich das stört oder du lieber mit deinem eigenen Rosenkranz zählst, schalte den Zähler in den Einstellungen unter „Perlenzähler“ aus.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">Beim Ave Maria zeigt die App zehn Perlen, die du nach jedem Ave {{introTap}}. Wenn dich das stört oder du lieber mit deinem eigenen Rosenkranz zählst, schalte den Zähler in den Einstellungen unter „Perlenzähler“ aus.</p>
 </div>
 
 <sc-if value="{{introNotInstalled}}">
 <div style="display: flex; flex-direction: column; gap: 12px">
-<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">Auf dem Handy speichern</span>
-<p style="font-size: 18px; line-height: 1.45; margin: 0">Leg die App auf deinen Home-Bildschirm. Dann startet sie wie eine normale App, ohne Browserleisten.</p>
+<span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">{{introSaveHead}}</span>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">{{introSaveText}}</p>
+<sc-if value="{{introDesktop}}">
+<p style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; margin: 0">Am Computer</p>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.45"><sc-for list="{{desktopSteps}}" as="t"><li>{{t}}</li></sc-for></ol>
+</sc-if>
 <sc-if value="{{introIOS}}">
 <p style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; margin: 0">iPhone und iPad</p>
 <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.45"><sc-for list="{{iosSteps}}" as="t"><li>{{t}}</li></sc-for></ol>
@@ -521,7 +543,7 @@ button{touch-action:manipulation}
 <p style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; margin: 0">Android</p>
 <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.45"><sc-for list="{{androidSteps}}" as="t"><li>{{t}}</li></sc-for></ol>
 </sc-if>
-<p style="font-size: 18px; line-height: 1.45; margin: 0"><strong style="font-weight: 600">Wichtig:</strong> Öffne die App danach einmal vom Home-Bildschirm aus und lass sie mit Internet offen, bis unter „Offline“ in den Einstellungen alle 158 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0"><strong style="font-weight: 600">Wichtig:</strong> Öffne die App danach einmal {{introSaveFrom}} und lass sie mit Internet offen, bis unter „Offline“ in den Einstellungen alle 158 Bilder gespeichert sind. Erst dann funktioniert sie vollständig ohne Netz.</p>
 <sc-if value="{{hasOffline}}"><p role="status" data-rk-offline="stand" style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.4; margin: 0; padding: 10px 12px; border: 1px solid {{c.rule}}; border-radius: 8px; color: {{c.muted}}">Stand: {{offlineText}}</p></sc-if>
 </div>
 </sc-if>
@@ -642,6 +664,10 @@ button{touch-action:manipulation}
   .rk-gb-img .rk-kranz-box { height: min(78vh, 640px) !important; }
   .rk-gb-img .rk-gb-body { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
   .rk-gb-img .rk-gb-foot { grid-column: 2; grid-row: 3; }
+}
+/* Breite Bildschirme (Computer): Textspalte nicht breiter als gut lesbar */
+@media (min-width: 1400px) and (orientation: landscape) {
+  .rk-gb-img { grid-template-columns: minmax(0, 1fr) minmax(480px, 760px); }
 }
 </style>
 
@@ -840,7 +866,8 @@ button{touch-action:manipulation}
 </template>
 <template id="tpl-Zweisprachig">
 
-<div lang="de" style="width: {{rootW}}; max-width: 480px; min-height: {{rootMinH}}; box-sizing: border-box; padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(48px + env(safe-area-inset-bottom, 0px)); background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 26px">
+<style>@media (min-width: 900px) { .rk-zw-spalten { max-width: 920px !important; } }</style>
+<div lang="de" class="rk-zw rk-zw-{{zsView}}" style="width: {{rootW}}; max-width: 480px; min-height: {{rootMinH}}; box-sizing: border-box; padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(48px + env(safe-area-inset-bottom, 0px)); background: {{c.paper}}; color: {{c.ink}}; font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 26px">
 
 <div style="display: flex; align-items: center; min-height: 48px">
 <sc-if value="{{hasClose}}" hint-placeholder-val="{{ false }}">
