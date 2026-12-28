@@ -1,12 +1,16 @@
 window.RK_HD = (function () {
   try { return window.matchMedia('(min-width: 1024px)').matches && !(navigator.connection && navigator.connection.saveData); } catch (e) { return false; }
 })();
-window.RK_HDSET = {"freud-1-a": 1, "freud-1-b": 1, "freud-1-c": 1, "freud-2-a": 1, "freud-2-b": 1, "freud-2-c": 1, "freud-3-a": 1, "freud-3-b": 1, "freud-3-c": 1, "freud-4-a": 1, "freud-4-b2": 1, "freud-4-c": 1, "freud-5-b": 1, "freud-5-c": 1, "glor-1-a": 1, "glor-1-b": 1, "glor-1-c": 1, "glor-2-b": 1, "glor-2-c": 1, "glor-3-b": 1, "glor-3-c": 1, "glor-4-a": 1, "glor-4-b": 1, "glor-4-c": 1, "glor-5-a": 1, "glor-5-b": 1, "glor-5-c": 1, "licht-1-a": 1, "licht-1-b": 1, "licht-2-a": 1, "licht-2-c": 1, "licht-3-a": 1, "licht-3-b": 1, "licht-3-c": 1, "licht-4-a": 1, "licht-4-b": 1, "licht-4-c": 1, "licht-5-a": 1, "licht-5-b": 1, "licht-5-c": 1, "schmerz-1-a": 1, "schmerz-1-b": 1, "schmerz-1-c": 1, "schmerz-2-a": 1, "schmerz-2-b": 1, "schmerz-2-c": 1, "schmerz-3-a": 1, "schmerz-3-b": 1, "schmerz-3-c": 1, "schmerz-4-a": 1, "schmerz-4-b": 1, "schmerz-4-c": 1, "schmerz-5-a": 1, "schmerz-5-b": 1, "schmerz-5-c": 1};
-window.RK_IMG = function (n) { return (RK_HD && RK_HDSET[n] ? 'img/hd/' : 'img/') + n + '.jpg'; };
+window.RK_HDSET = {"freud-1-a": "jpg", "freud-1-b": "jpg", "freud-1-c": "jpg", "freud-2-a": "jpg", "freud-2-b": "jpg", "freud-2-c": "jpg", "freud-3-a": "jpg", "freud-3-b": "jpg", "freud-3-c": "jpg", "freud-4-a": "jpg", "freud-4-b2": "jpg", "freud-4-c": "jpg", "freud-5-b": "jpg", "freud-5-c": "jpg", "glor-1-a": "webp", "glor-1-b": "jpg", "glor-1-c": "webp", "glor-2-b": "webp", "glor-2-c": "jpg", "glor-3-b": "jpg", "glor-3-c": "jpg", "glor-4-a": "jpg", "glor-4-b": "jpg", "glor-4-c": "jpg", "glor-5-a": "jpg", "glor-5-b": "jpg", "glor-5-c": "jpg", "licht-1-a": "webp", "licht-1-b": "jpg", "licht-2-a": "jpg", "licht-2-c": "jpg", "licht-3-a": "jpg", "licht-3-b": "webp", "licht-3-c": "jpg", "licht-4-a": "jpg", "licht-4-b": "jpg", "licht-4-c": "webp", "licht-5-a": "jpg", "licht-5-b": "jpg", "licht-5-c": "jpg", "schmerz-1-a": "jpg", "schmerz-1-b": "jpg", "schmerz-1-c": "jpg", "schmerz-2-a": "jpg", "schmerz-2-b": "jpg", "schmerz-2-c": "jpg", "schmerz-3-a": "jpg", "schmerz-3-b": "jpg", "schmerz-3-c": "jpg", "schmerz-4-a": "jpg", "schmerz-4-b": "webp", "schmerz-4-c": "jpg", "schmerz-5-a": "jpg", "schmerz-5-b": "jpg", "schmerz-5-c": "webp"};
+window.RK_EXT = {"freud-1-a": "webp", "freud-1-b": "webp", "freud-1-c": "webp", "freud-2-a": "webp", "freud-2-b": "webp", "freud-2-c": "webp", "freud-3-a": "webp", "freud-3-b": "webp", "freud-3-c": "webp", "freud-4-a": "webp", "freud-4-b2": "webp", "freud-4-c": "webp", "freud-5-a": "webp", "freud-5-b": "webp", "freud-5-c": "webp", "glor-1-a": "webp", "glor-1-b": "webp", "glor-1-c": "webp", "glor-2-a": "webp", "glor-2-b": "webp", "glor-2-c": "webp", "glor-3-a": "webp", "glor-3-b": "webp", "glor-3-c": "webp", "glor-4-a": "webp", "glor-4-b": "webp", "glor-4-c": "webp", "glor-5-a": "webp", "glor-5-b": "webp", "glor-5-c": "webp", "licht-1-a": "webp", "licht-1-b": "webp", "licht-1-c": "webp", "licht-2-a": "webp", "licht-2-b": "webp", "licht-2-c": "webp", "licht-3-a": "webp", "licht-3-b": "webp", "licht-3-c": "webp", "licht-4-a": "webp", "licht-4-b": "webp", "licht-4-c": "webp", "licht-5-a": "webp", "licht-5-b": "webp", "licht-5-c": "webp", "schmerz-1-a": "webp", "schmerz-1-b": "webp", "schmerz-1-c": "webp", "schmerz-2-a": "webp", "schmerz-2-b": "webp", "schmerz-2-c": "webp", "schmerz-3-a": "webp", "schmerz-3-b": "webp", "schmerz-3-c": "webp", "schmerz-4-a": "webp", "schmerz-4-b": "webp", "schmerz-4-c": "webp", "schmerz-5-a": "webp", "schmerz-5-b": "webp", "schmerz-5-c": "webp"};
+window.RK_IMG = function (n, klein) {
+  return RK_HD && RK_HDSET[n] && !klein ? 'img/hd/' + n + '.' + RK_HDSET[n] : 'img/' + n + '.' + (RK_EXT[n] || 'jpg');
+};
 // Große Fassung nicht erreichbar (offline, noch nicht gespeichert): kleine nehmen
 document.addEventListener('error', function (e) {
   var t = e.target;
-  if (t && t.tagName === 'IMG' && /\/img\/hd\//.test(t.src)) t.src = t.src.replace('/img/hd/', '/img/');
+  var i = t && t.tagName === 'IMG' ? t.src.indexOf('/img/hd/') : -1;
+  if (i >= 0) t.src = RK_IMG(t.src.slice(i + 8).split('.')[0], true);
 }, true);
 // Kleine Laufzeit, die die Entwurfsdateien (.dc.html) ohne Editor darstellt
 (function () {
@@ -147,8 +151,50 @@ document.addEventListener('error', function (e) {
     renderNodes(def.tpl.childNodes, [vals], out, key, used);
   }
 
+  // ---- Tastaturfokus ----
+  // Jedes Zeichnen ersetzt die Seite. Wer mit Tab oder Vorlesehilfe bedient, soll danach auf demselben
+  // Element bleiben; wer tippt oder klickt, soll keinen Fokusrahmen bekommen.
+  var tasten = false, ebenen = [];
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') tasten = true; }, true);
+  document.addEventListener('pointerdown', function () { tasten = false; }, true);
+  document.addEventListener('click', function (e) { if (e.isTrusted && e.detail === 0) tasten = true; }, true);
+  function wegZu(el) {
+    var w = [];
+    while (el && el !== rootHost) { var p = el.parentElement; if (!p) return null; w.unshift(Array.prototype.indexOf.call(p.children, el) + el.localName); el = p; }
+    return el ? w : null;
+  }
+  function amWeg(w) {
+    var el = rootHost;
+    for (var i = 0; w && i < w.length && el; i++) { el = el.children[parseInt(w[i], 10)]; if (el && el.localName !== w[i].replace(/^\d+/, '')) el = null; }
+    return w ? el : null;
+  }
+  function fokus(el) { if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} } }
+  // Oberste offene Ebene (Fenster, Gebet, zweisprachige Seite); alles dahinter ist für Tab und Vorlesen gesperrt
+  function ebenenPflegen(vorher) {
+    var alle = rootHost.querySelectorAll('[role="dialog"][aria-modal="true"], .rk-gb, .rk-zw'), oben = alle[alle.length - 1] || null;
+    for (var el = oben; el && el !== rootHost; el = el.parentElement) {
+      var g = el.parentElement.children;
+      for (var i = 0; i < g.length; i++) if (g[i] !== el && g[i].localName !== 'style') g[i].inert = true;
+    }
+    var name = oben ? (oben.getAttribute('aria-labelledby') || oben.className.split(' ')[0]) : '';
+    var jetzt = ebenen.length ? ebenen[ebenen.length - 1].name : '';
+    if (name === jetzt) return false;
+    for (var k = ebenen.length - 1; k >= 0; k--) if (ebenen[k].name === name) break;
+    if (name && k < 0) {
+      ebenen.push({ name: name, zurueck: vorher });
+      if (!oben.hasAttribute('tabindex')) oben.setAttribute('tabindex', '-1');
+      oben.style.outline = 'none';
+      fokus(oben);
+    } else {
+      var zu = ebenen[k + 1]; ebenen.length = k + 1;
+      if (tasten && zu) fokus(amWeg(zu.zurueck));
+    }
+    return true;
+  }
+
   function renderRoot() {
     var used = {};
+    var aktiv = document.activeElement, vorher = aktiv && aktiv !== document.body && rootHost.contains(aktiv) ? wegZu(aktiv) : null;
     var frag = document.createDocumentFragment();
     var root = INST.__root;
     renderComponent(REG[root.__name], root, frag, '__root', used);
@@ -173,6 +219,7 @@ document.addEventListener('error', function (e) {
       }
       if (el) { el.scrollTop = k[1]; el.scrollLeft = k[2]; }
     });
+    if (!ebenenPflegen(vorher) && tasten && vorher) fokus(amWeg(vorher));
   }
 
   window.DC = {
@@ -753,7 +800,7 @@ class Component extends DCLogic {
       canToggleText: false,
       toggleText: function () { self.setState({ hideText: !S.hideText }); },
       textChecked: S.hideText ? 'false' : 'true',
-      textTrack: S.hideText ? (dark ? '#5A544B' : '#B8AFA2') : c.accentFill,
+      textTrack: S.hideText ? (dark ? '#7A7266' : '#8C8478') : c.accentFill,
       textJustify: S.hideText ? 'flex-start' : 'flex-end',
       hasHint: beginner && !!s.hint,
       hint: (function () {
@@ -994,8 +1041,8 @@ class Component extends DCLogic {
     var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'], violett: ['#5E3A78', '#5E3A78', '#C2A5DB', '#6A4386'] };
     var AC = ACCENTS[litOn ? (LIT[P.season ?? 'jahreskreis'] || 'gruen') : 'rot'];
     var c = dark
-      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', trackOff: '#5A544B', accentText: AC[2], accentFill: AC[3] }
-      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', trackOff: '#B8AFA2', accentText: AC[0], accentFill: AC[1] };
+      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', trackOff: '#7A7266', accentText: AC[2], accentFill: AC[3] }
+      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', trackOff: '#8C8478', accentText: AC[0], accentFill: AC[1] };
     var seg = function (opts, cur, key) {
       return opts.map(function (o) {
         var on = o[0] === cur;
@@ -1071,6 +1118,8 @@ class Component extends DCLogic {
 return Component;
 })(), ["view", "pron", "pronStyle"]);
 DC.register('Main', 'tpl-Main', (function () {
+var RK_BREIT = window.matchMedia('(min-width: 1024px) and (orientation: landscape)');
+try { RK_BREIT.addEventListener('change', function () { DC.refresh(); }); } catch (e) {}
 function RK_REMIND(self, S) {
   var h = S.remindHour != null ? +S.remindHour : 20;
   var hh = ('0' + h).slice(-2), opts = [];
@@ -1511,8 +1560,8 @@ class Component extends DCLogic {
     var ACCENTS = { rot: ['#9E2A20', '#9E2A20', '#E8907F', '#A8352A'], gruen: ['#2E6B3C', '#2E6B3C', '#86C495', '#2F6D3D'], weiss: ['#85631A', '#85631A', '#D9B866', '#7A5B16'], violett: ['#5E3A78', '#5E3A78', '#C2A5DB', '#6A4386'] };
     var A = ACCENTS[litOn ? (LIT[season] || 'gruen') : 'rot'];
     var c = dark
-      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', gold: '#D4B061', trackOff: '#5A544B', accentText: A[2], accentFill: A[3] }
-      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', gold: '#8A6417', trackOff: '#B8AFA2', accentText: A[0], accentFill: A[1] };
+      ? { paper: '#171512', card: '#221F1B', ink: '#EDE7DC', muted: '#A9A194', rule: '#3B362F', rule2: '#2E2A25', gold: '#D4B061', trackOff: '#7A7266', accentText: A[2], accentFill: A[3] }
+      : { paper: '#F8F6F1', card: '#FFFFFF', ink: '#1D1B18', muted: '#5E5850', rule: '#DDD6CA', rule2: '#EAE4DA', gold: '#8A6417', trackOff: '#8C8478', accentText: A[0], accentFill: A[1] };
     var seg = function (opts, cur, key) {
       return opts.map(function (o) {
         var on = o[0] === cur;
@@ -1912,7 +1961,7 @@ class Component extends DCLogic {
       litDayLabel: litDayLabel,
       seasonColor: s.color,
       seasonName: s.de,
-      seasonPlaceholder: '',
+      seasonPlaceholder: '', breit: RK_BREIT.matches, schmal: !RK_BREIT.matches,
       legalOpen: !this.props.season && !!S.legal,
       openLegal: function () { RK_NAV.go('impressum'); self.setState({ legal: true, settings: false }); },
       closeLegal: function () { RK_NAV.leave('impressum'); self.setState({ legal: false }); },
@@ -2012,7 +2061,7 @@ RK_NAV.sync();
 // Offline-Betrieb: Grundgerüst sofort, Bilder nach und nach (auch über mehrere Starts)
 (function () {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-  var IMGS = ["img/freud-1-a.jpg", "img/freud-1-b.jpg", "img/freud-1-c.jpg", "img/freud-2-a.jpg", "img/freud-2-b.jpg", "img/freud-2-c.jpg", "img/freud-3-a.jpg", "img/freud-3-b.jpg", "img/freud-3-c.jpg", "img/freud-4-a.jpg", "img/freud-4-b2.jpg", "img/freud-4-c.jpg", "img/freud-5-a.jpg", "img/freud-5-b.jpg", "img/freud-5-c.jpg", "img/glor-1-a.jpg", "img/glor-1-b.jpg", "img/glor-1-c.jpg", "img/glor-2-a.jpg", "img/glor-2-b.jpg", "img/glor-2-c.jpg", "img/glor-3-a.jpg", "img/glor-3-b.jpg", "img/glor-3-c.jpg", "img/glor-4-a.jpg", "img/glor-4-b.jpg", "img/glor-4-c.jpg", "img/glor-5-a.jpg", "img/glor-5-b.jpg", "img/glor-5-c.jpg", "img/heilige/00.jpg", "img/heilige/01.jpg", "img/heilige/02.jpg", "img/heilige/03.jpg", "img/heilige/04.jpg", "img/heilige/05.jpg", "img/heilige/06.jpg", "img/heilige/07.jpg", "img/heilige/08.jpg", "img/heilige/09.jpg", "img/heilige/10.jpg", "img/heilige/11.jpg", "img/heilige/12.jpg", "img/heilige/13.jpg", "img/heilige/14.jpg", "img/heilige/15.jpg", "img/heilige/16.jpg", "img/heilige/17.jpg", "img/heilige/18.jpg", "img/heilige/19.jpg", "img/heilige/20.jpg", "img/heilige/21.jpg", "img/heilige/22.jpg", "img/heilige/23.jpg", "img/heilige/24.jpg", "img/heilige/25.jpg", "img/heilige/26.jpg", "img/heilige/27.jpg", "img/heilige/28.jpg", "img/heilige/29.jpg", "img/heilige/30.jpg", "img/heilige/31.jpg", "img/heilige/32.jpg", "img/heilige/33.jpg", "img/heilige/34.jpg", "img/heilige/35.jpg", "img/heilige/36.jpg", "img/heilige/37.jpg", "img/heilige/38.jpg", "img/heilige/39.jpg", "img/heilige/40.jpg", "img/heilige/41.jpg", "img/heilige/42.jpg", "img/heilige/43.jpg", "img/heilige/44.jpg", "img/heilige/45.jpg", "img/heilige/46.jpg", "img/heilige/47.jpg", "img/heilige/48.jpg", "img/heilige/gross/00.jpg", "img/heilige/gross/01.jpg", "img/heilige/gross/02.jpg", "img/heilige/gross/03.jpg", "img/heilige/gross/04.jpg", "img/heilige/gross/05.jpg", "img/heilige/gross/06.jpg", "img/heilige/gross/07.jpg", "img/heilige/gross/08.jpg", "img/heilige/gross/09.jpg", "img/heilige/gross/10.jpg", "img/heilige/gross/11.jpg", "img/heilige/gross/12.jpg", "img/heilige/gross/13.jpg", "img/heilige/gross/14.jpg", "img/heilige/gross/15.jpg", "img/heilige/gross/16.jpg", "img/heilige/gross/17.jpg", "img/heilige/gross/18.jpg", "img/heilige/gross/19.jpg", "img/heilige/gross/20.jpg", "img/heilige/gross/21.jpg", "img/heilige/gross/22.jpg", "img/heilige/gross/23.jpg", "img/heilige/gross/24.jpg", "img/heilige/gross/25.jpg", "img/heilige/gross/26.jpg", "img/heilige/gross/27.jpg", "img/heilige/gross/28.jpg", "img/heilige/gross/29.jpg", "img/heilige/gross/30.jpg", "img/heilige/gross/31.jpg", "img/heilige/gross/32.jpg", "img/heilige/gross/33.jpg", "img/heilige/gross/34.jpg", "img/heilige/gross/35.jpg", "img/heilige/gross/36.jpg", "img/heilige/gross/37.jpg", "img/heilige/gross/38.jpg", "img/heilige/gross/39.jpg", "img/heilige/gross/40.jpg", "img/heilige/gross/41.jpg", "img/heilige/gross/42.jpg", "img/heilige/gross/43.jpg", "img/heilige/gross/44.jpg", "img/heilige/gross/45.jpg", "img/heilige/gross/46.jpg", "img/heilige/gross/47.jpg", "img/heilige/gross/48.jpg", "img/licht-1-a.jpg", "img/licht-1-b.jpg", "img/licht-1-c.jpg", "img/licht-2-a.jpg", "img/licht-2-b.jpg", "img/licht-2-c.jpg", "img/licht-3-a.jpg", "img/licht-3-b.jpg", "img/licht-3-c.jpg", "img/licht-4-a.jpg", "img/licht-4-b.jpg", "img/licht-4-c.jpg", "img/licht-5-a.jpg", "img/licht-5-b.jpg", "img/licht-5-c.jpg", "img/schmerz-1-a.jpg", "img/schmerz-1-b.jpg", "img/schmerz-1-c.jpg", "img/schmerz-2-a.jpg", "img/schmerz-2-b.jpg", "img/schmerz-2-c.jpg", "img/schmerz-3-a.jpg", "img/schmerz-3-b.jpg", "img/schmerz-3-c.jpg", "img/schmerz-4-a.jpg", "img/schmerz-4-b.jpg", "img/schmerz-4-c.jpg", "img/schmerz-5-a.jpg", "img/schmerz-5-b.jpg", "img/schmerz-5-c.jpg"];
+  var IMGS = ["img/freud-1-a.webp", "img/freud-1-b.webp", "img/freud-1-c.webp", "img/freud-2-a.webp", "img/freud-2-b.webp", "img/freud-2-c.webp", "img/freud-3-a.webp", "img/freud-3-b.webp", "img/freud-3-c.webp", "img/freud-4-a.webp", "img/freud-4-b2.webp", "img/freud-4-c.webp", "img/freud-5-a.webp", "img/freud-5-b.webp", "img/freud-5-c.webp", "img/glor-1-a.webp", "img/glor-1-b.webp", "img/glor-1-c.webp", "img/glor-2-a.webp", "img/glor-2-b.webp", "img/glor-2-c.webp", "img/glor-3-a.webp", "img/glor-3-b.webp", "img/glor-3-c.webp", "img/glor-4-a.webp", "img/glor-4-b.webp", "img/glor-4-c.webp", "img/glor-5-a.webp", "img/glor-5-b.webp", "img/glor-5-c.webp", "img/heilige/00.jpg", "img/heilige/01.jpg", "img/heilige/02.jpg", "img/heilige/03.jpg", "img/heilige/04.jpg", "img/heilige/05.jpg", "img/heilige/06.jpg", "img/heilige/07.jpg", "img/heilige/08.jpg", "img/heilige/09.jpg", "img/heilige/10.jpg", "img/heilige/11.jpg", "img/heilige/12.jpg", "img/heilige/13.jpg", "img/heilige/14.jpg", "img/heilige/15.jpg", "img/heilige/16.jpg", "img/heilige/17.jpg", "img/heilige/18.jpg", "img/heilige/19.jpg", "img/heilige/20.jpg", "img/heilige/21.jpg", "img/heilige/22.jpg", "img/heilige/23.jpg", "img/heilige/24.jpg", "img/heilige/25.jpg", "img/heilige/26.jpg", "img/heilige/27.jpg", "img/heilige/28.jpg", "img/heilige/29.jpg", "img/heilige/30.jpg", "img/heilige/31.jpg", "img/heilige/32.jpg", "img/heilige/33.jpg", "img/heilige/34.jpg", "img/heilige/35.jpg", "img/heilige/36.jpg", "img/heilige/37.jpg", "img/heilige/38.jpg", "img/heilige/39.jpg", "img/heilige/40.jpg", "img/heilige/41.jpg", "img/heilige/42.jpg", "img/heilige/43.jpg", "img/heilige/44.jpg", "img/heilige/45.jpg", "img/heilige/46.jpg", "img/heilige/47.jpg", "img/heilige/48.jpg", "img/heilige/gross/00.jpg", "img/heilige/gross/01.jpg", "img/heilige/gross/02.jpg", "img/heilige/gross/03.jpg", "img/heilige/gross/04.jpg", "img/heilige/gross/05.jpg", "img/heilige/gross/06.jpg", "img/heilige/gross/07.jpg", "img/heilige/gross/08.jpg", "img/heilige/gross/09.jpg", "img/heilige/gross/10.jpg", "img/heilige/gross/11.jpg", "img/heilige/gross/12.jpg", "img/heilige/gross/13.jpg", "img/heilige/gross/14.jpg", "img/heilige/gross/15.jpg", "img/heilige/gross/16.jpg", "img/heilige/gross/17.jpg", "img/heilige/gross/18.jpg", "img/heilige/gross/19.jpg", "img/heilige/gross/20.jpg", "img/heilige/gross/21.jpg", "img/heilige/gross/22.jpg", "img/heilige/gross/23.jpg", "img/heilige/gross/24.jpg", "img/heilige/gross/25.jpg", "img/heilige/gross/26.jpg", "img/heilige/gross/27.jpg", "img/heilige/gross/28.jpg", "img/heilige/gross/29.jpg", "img/heilige/gross/30.jpg", "img/heilige/gross/31.jpg", "img/heilige/gross/32.jpg", "img/heilige/gross/33.jpg", "img/heilige/gross/34.jpg", "img/heilige/gross/35.jpg", "img/heilige/gross/36.jpg", "img/heilige/gross/37.jpg", "img/heilige/gross/38.jpg", "img/heilige/gross/39.jpg", "img/heilige/gross/40.jpg", "img/heilige/gross/41.jpg", "img/heilige/gross/42.jpg", "img/heilige/gross/43.jpg", "img/heilige/gross/44.jpg", "img/heilige/gross/45.jpg", "img/heilige/gross/46.jpg", "img/heilige/gross/47.jpg", "img/heilige/gross/48.jpg", "img/licht-1-a.webp", "img/licht-1-b.webp", "img/licht-1-c.webp", "img/licht-2-a.webp", "img/licht-2-b.webp", "img/licht-2-c.webp", "img/licht-3-a.webp", "img/licht-3-b.webp", "img/licht-3-c.webp", "img/licht-4-a.webp", "img/licht-4-b.webp", "img/licht-4-c.webp", "img/licht-5-a.webp", "img/licht-5-b.webp", "img/licht-5-c.webp", "img/schmerz-1-a.webp", "img/schmerz-1-b.webp", "img/schmerz-1-c.webp", "img/schmerz-2-a.webp", "img/schmerz-2-b.webp", "img/schmerz-2-c.webp", "img/schmerz-3-a.webp", "img/schmerz-3-b.webp", "img/schmerz-3-c.webp", "img/schmerz-4-a.webp", "img/schmerz-4-b.webp", "img/schmerz-4-c.webp", "img/schmerz-5-a.webp", "img/schmerz-5-b.webp", "img/schmerz-5-c.webp"];
   // Neu zeichnen nur, wenn die Anzeige zu sehen ist (Hinweise am Anfang, Einstellungen), und nie während
   // der Finger auf dem Bildschirm liegt oder der Inhalt noch nachscrollt. Sonst bricht jedes Neuzeichnen
   // beim Herunterladen das Scrollen ab (iPhone, iPad).
