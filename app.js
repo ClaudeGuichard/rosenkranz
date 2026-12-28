@@ -392,10 +392,12 @@ function buildSteps(myst, mode, opt) {
   opt = opt || { fatima: true, salve: true, michael: false };
   var S = [];
   if (mode === 'betr') {
-    // Betrachtung: Eröffnung mit dem Glaubensbekenntnis im Wortlaut, fünf Geheimnisse, Abschluss mit Salve Regina und Michaelsgebet
+    // Betrachtung: Eröffnung mit dem Glaubensbekenntnis im Wortlaut, fünf Geheimnisse, Abschluss
     S.push({ part: 'open', key: 'betr-open', de: 'Gebete zur Eröffnung', la: 'Initium', hint: '' });
     for (var bd = 0; bd < 5; bd++) S.push({ part: 'dec', dec: bd, key: 'betr', de: 'Geheimnis', la: 'Mysterium', hint: '', beads: 10 });
-    if (opt.salve || opt.michael) S.push({ part: 'close', key: 'betr-close', de: 'Gebete zum Abschluss', la: 'Conclusio', hint: '' });
+    // Abschluss: je Gebet eine eigene Seite (abgeschaltete Gebete entfallen)
+    if (opt.salve) S.push({ part: 'close', key: 'betr-salve', de: 'Salve Regina', la: 'Salve Regina', hint: '' });
+    if (opt.michael) S.push({ part: 'close', key: 'betr-michael', de: 'Gebet zum Hl. Michael', la: 'Sancte Michael', hint: '' });
     return S;
   }
   S.push({ part: 'open', key: 'kreuz', de: 'Kreuzzeichen', la: 'Signum Crucis', hint: 'Nimm das Kreuz in die Hand und bekreuzige dich.' });
@@ -407,7 +409,7 @@ function buildSteps(myst, mode, opt) {
   for (var d = 0; d < 5; d++) {
     S.push({ part: 'dec', dec: d, key: 'ansage', de: 'Geheimnis', la: 'Mysterium', hint: 'Bevor du betest: Lies die Bibelstelle oder betrachte das Bild in Ruhe. Beim Beten der Ave gehst du dann mit diesem Geheimnis im Herzen weiter.' });
     S.push({ part: 'dec', dec: d, key: 'pater', de: 'Vaterunser', la: 'Pater Noster', hint: 'An der großen Perle.' });
-    S.push({ part: 'dec', dec: d, key: 'ave', de: 'Ave Maria', la: 'Ave Maria', hint: 'Zehnmal an den kleinen Perlen. Nach „Jesus“ fügst du das Geheimnis ein.\nTippe nach jedem Ave auf den Zähler.', beads: 10 });
+    S.push({ part: 'dec', dec: d, key: 'ave', de: 'Ave Maria', la: 'Ave Maria', hint: 'Zehnmal an den kleinen Perlen. Nach „Jesus“ fügst du das Geheimnis ein.\nNach jedem Ave tippst du auf „Nächstes Ave“.', beads: 10 });
     S.push({ part: 'dec', dec: d, key: 'gloria', de: 'Ehre sei dem Vater', la: 'Gloria Patri', hint: 'Nach dem zehnten Ave.' });
     S.push({ part: 'dec', dec: d, key: 'fatima', de: 'Fatima-Gebet', la: 'Domine Iesu', hint: 'Das Gebet, um das Maria in Fatima gebeten hat.' });
   }
@@ -558,7 +560,11 @@ class Component extends DCLogic {
     // Zähler für die Ave Maria eines Schritts
     var counts = S.counts || {};
     var cnt = counts[i] !== undefined ? counts[i] : ((i === startIdx && P.startZahl) ? Math.min(+P.startZahl, s.beads || 0) : 0);
-    var setCount = function (v) { var u = {}; for (var k in counts) u[k] = counts[k]; u[i] = v; self.setState({ counts: u }); };
+    // Zählen mit einem Knopf: cnt = schon gebetete Ave, gerade gebetet wird das (cnt + 1). Ave
+    var zaehlt = !!s.beads && perlenOn;
+    if (zaehlt) cnt = Math.min(cnt, s.beads - 1);
+    var nochAve = zaehlt && cnt < s.beads - 1;
+    var setCount = function (v) { var u = {}; for (var k in counts) u[k] = counts[k]; u[i] = v; toTop(); self.setState({ counts: u }); };
 
     // Bildauswahl je Gesätz (Standard wechselt täglich)
     var vars = S.vars || {};
@@ -600,11 +606,8 @@ class Component extends DCLogic {
     } else if (s.key === 'betr-open') {
       mystLine = la ? 'Signum Crucis, Credo, Pater Noster, tria Ave Maria, Gloria Patri' : 'Kreuzzeichen, Glaubensbekenntnis, Vaterunser, drei Ave Maria für Glaube, Hoffnung und Liebe, Ehre sei dem Vater';
       lines = [mk(la ? 'Credo' : 'Glaubensbekenntnis', true)].concat(TX.credo[lang].map(function (l) { return mk(l, false); }));
-    } else if (s.key === 'betr-close') {
-      mystLine = la ? 'Post quintum mysterium' : 'Nach dem fünften Geheimnis';
-      lines = [];
-      if (onOff(P.salve, true)) lines = lines.concat([mk('Salve Regina', true)], TX.salve[lang].map(function (l) { return mk(l, false); }));
-      if (onOff(P.michael, false)) lines = lines.concat([mk(la ? 'Sancte Michael' : 'Gebet zum Hl. Michael', true)], TX.michael[lang].map(function (l) { return mk(l, false); }));
+    } else if (s.key === 'betr-salve' || s.key === 'betr-michael') {
+      lines = TX[s.key.slice(5)][lang].map(function (l) { return mk(l, false); });
     } else if (TX[s.key]) {
       lines = TX[s.key][lang].map(function (l) { return mk(l, false); });
     }
@@ -725,13 +728,12 @@ class Component extends DCLogic {
       : (s.dec + 1) + '. Gesätz · ' + (s.key === 'ave' && perlenOn ? Math.min(cnt + 1, 10) + '. ' : '') + s.de;
 
     var beadsArr = [];
-    if (s.beads) for (var b = 0; b < s.beads; b++) beadsArr.push({ fill: b < cnt ? c.accentText : 'transparent' });
-    var full = !!s.beads && cnt >= s.beads;
+    if (s.beads) for (var b = 0; b < s.beads; b++) beadsArr.push({ w: b === cnt ? '20px' : '14px', border: b === cnt ? '5px solid ' + c.accentText : '1.5px solid ' + (b < cnt ? c.accentText : c.muted), fill: b < cnt ? c.accentText : 'transparent' });
 
     // Stand merken (Datum des letzten Schritts, damit er bis Mitternacht gilt)
     if (keep) {
       var where = s.part === 'open' ? 'Eröffnung · ' + s.de : s.part === 'close' ? 'Abschluss · ' + s.de
-        : (s.dec + 1) + '. Gesätz' + (betr ? '' : ' · ' + s.de + (s.beads && cnt ? ' (' + cnt + ' von ' + s.beads + ')' : ''));
+        : (s.dec + 1) + '. Gesätz' + (betr ? '' : ' · ' + s.de + (zaehlt ? ' (' + (cnt + 1) + ' von ' + s.beads + ')' : ''));
       try {
         window.localStorage.setItem(STORE, JSON.stringify({ datum: today, m: m, doy: doy, mode: mode, step: i, last: i === N - 1,
           sig: { part: s.part, dec: s.dec, key: s.key, open: s.open }, counts: S.counts || {}, vars: S.vars || {}, where: where }));
@@ -745,7 +747,7 @@ class Component extends DCLogic {
       progress: Math.round((i + 1) / N * 100) + '%',
       chain: chain,
       hasImage: !!key && !showKranz, noImage: !key && !showKranz,
-      hasKranz: showKranz, kranz: kranz, kranzCross: kranzCross, kranzString: c.muted, kranzCaption: kranzCaption,
+      hasKranz: showKranz, kranzCls: 'rk-gb-fig rk-kranz' + (kb === 'auto' ? ' rk-kranz-auto' : '') + (s.key === 'ave' ? ' rk-kranz-ave' : ''), kranz: kranz, kranzCross: kranzCross, kranzString: c.muted, kranzCaption: kranzCaption,
       img: key ? { src: IMG[key], alt: CREDIT[key][0] + ', ' + CREDIT[key][1], count: 'Bild ' + (vIdx + 1) + ' von 3' } : { src: '', alt: '', count: '' },
       nextImage: function () { var u = {}; for (var k in vars) u[k] = vars[k]; u[s.dec] = (vIdx + 1) % 3; self.setState({ vars: u }); },
       hasRef: s.key === 'ansage',
@@ -759,15 +761,11 @@ class Component extends DCLogic {
       refName: s.part === 'dec' ? NAME_DE[m][s.dec] : '',
       refText: s.part === 'dec' ? REF[m][s.dec] : '',
       isCounter: !!s.beads && perlenOn,
-      counterLabel: full ? 'Alle zehn Ave gebetet' : 'Ave gebetet',
-      counterBg: full ? c.rule2 : c.card,
-      inc: function () { if (cnt < s.beads) setCount(cnt + 1); },
-      dec: function () { if (cnt > 0) setCount(cnt - 1); },
-      countText: cnt + ' von ' + (s.beads || 0),
+      countText: (cnt + 1) + ' von ' + (s.beads || 0),
       partLabel: s.part === 'open' ? 'Eröffnung' : 'Abschluss',
       setTitle: setTitle,
       kicker: kicker,
-      hasMystLine: (s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine) || ((s.key === 'betr-open' || s.key === 'betr-close') && !!mystLine),
+      hasMystLine: (s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine) || (s.key === 'betr-open' && !!mystLine),
       mystLine: mystLine, refLine: refLine,
       hasMystPron: !!mystPron && ((s.part === 'dec' && s.key !== 'ansage') || (aveShort && !!mystLine)), mystPron: mystPron,
       showLines: !(betr && s.key === 'betr') && showText,
@@ -791,25 +789,26 @@ class Component extends DCLogic {
       textJustify: S.hideText ? 'flex-start' : 'flex-end',
       hasHint: beginner && !!s.hint,
       hint: (function () {
-        var h = perlenOn ? s.hint : s.hint.replace('\nTippe nach jedem Ave auf den Zähler.', '');
-        if (window.RK_ENV && RK_ENV.desktop) h = h.replace('Tippe nach jedem Ave auf den Zähler.', 'Klicke nach jedem Ave auf den Zähler oder drücke die Leertaste.');
+        var h = perlenOn ? s.hint : s.hint.replace('\nNach jedem Ave tippst du auf „Nächstes Ave“.', '');
+        if (window.RK_ENV && RK_ENV.desktop) h = h.replace('Nach jedem Ave tippst du auf „Nächstes Ave“.', 'Nach jedem Ave klickst du auf „Nächstes Ave“ oder drückst die Leertaste.');
         if (la && !laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Auf Latein wird das Geheimnis meist vor dem Gesätz angesagt. Manche fügen es auch nach „Iesus“ ein, das lässt sich in den Einstellungen einschalten.');
         else if (laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Nach „Iesus“ fügst du das Geheimnis ein.');
         return h;
       })(),
       beads: beadsArr,
-      beadLabel: s.beads ? 'Ave gebetet, ' + cnt + ' von ' + s.beads + ' gezählt' : '',
-      prev: function () { toTop(); self.setState({ step: Math.max(0, i - 1) }); },
+      beadLabel: s.beads ? (cnt + 1) + '. Ave von ' + s.beads : '',
+      prev: function () { if (zaehlt && cnt > 0) { setCount(cnt - 1); return; } toTop(); self.setState({ step: Math.max(0, i - 1) }); },
       prevOpacity: i === 0 ? '0.4' : '1',
-      next: function () { toTop(); self.setState({ step: Math.min(N - 1, i + 1) }); },
-      nextLabel: betr ? (s.key === 'betr-open' ? 'Zum ersten Geheimnis' : (steps[i + 1] && steps[i + 1].key === 'betr-close' ? 'Zum Abschluss' : 'Nächstes Geheimnis')) : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
+      next: function () { if (nochAve) { setCount(cnt + 1); return; } toTop(); self.setState({ step: Math.min(N - 1, i + 1) }); },
+      nextAria: nochAve ? 'Nächstes Ave, gerade ' + (cnt + 1) + ' von ' + s.beads : null,
+      nextLabel: nochAve ? 'Nächstes Ave' : betr ? (s.key === 'betr-open' ? 'Zum ersten Geheimnis' : (steps[i + 1] && steps[i + 1].key === 'betr-salve' ? 'Zum Salve Regina' : steps[i + 1] && steps[i + 1].key === 'betr-michael' ? 'Zum Michaelsgebet' : 'Nächstes Geheimnis')) : ((s.key === 'ave' && s.beads && N > i + 1) ? 'Weiter zu ' + (la ? steps[i + 1].la : steps[i + 1].de) : 'Weiter'),
       rootW: P.vollbild ? 'min(100vw, 480px)' : '390px',
       layoutCls: P.vollbild ? ((key || showKranz) ? 'rk-gb rk-gb-img' : 'rk-gb') : '',
       rootH: P.vollbild ? '100%' : '844px',
-      notLast: i < N - 1, isLast: i === N - 1,
+      notLast: i < N - 1 || nochAve, isLast: i === N - 1 && !nochAve,
       hasClose: hasClose, noClose: !hasClose,
       close: function () { if (keep && i === N - 1) { try { window.localStorage.removeItem(STORE); } catch (e) {} } if (hasClose) P.onClose(); },
-      lastClose: i === N - 1 && hasClose, lastLink: i === N - 1 && !hasClose
+      lastClose: i === N - 1 && !nochAve && hasClose, lastLink: i === N - 1 && !nochAve && !hasClose
     };
   }
 }
@@ -1754,7 +1753,8 @@ class Component extends DCLogic {
       decades: ((lang === 'la' && trad && TRAD[sel]) ? TRAD[sel] : heroData.decades).map(function (txt, i) {
         var stressed = (lang === 'la') ? ((trad && TRAD_STRESS[sel]) ? TRAD_STRESS[sel][i] : MYST_STRESS[sel][i]) : '';
         var showPron = lang === 'la' && pronOn && !!stressed;
-        return { num: nums[i], text: txt, hasPron: showPron, pron: showPron ? pron(stressed, pronStyle) : '', ref: BIBEL[sel][i], openBibel: function () { RK_NAV.openOverlay(function () { self.setState({ bibel: null }); }); self.setState({ bibel: { set: sel, dec: i, tab: 0 } }); }, hasMore: sel !== 'luminosa' && !!BIBEL_MORE[sel][i], more: BIBEL_MORE[sel][i] ? 'Weitere Stellen: ' + BIBEL_MORE[sel][i] : '' };
+        var kurz = typeof RK_BREIT !== 'undefined' && RK_BREIT.matches;
+        return { num: nums[i], kurz: kurz, lang: !kurz, titel: lang === 'la' ? txt : BIBELTEXT[sel][i].t, satz: lang === 'la' ? (showPron ? pron(stressed, pronStyle) : '') : txt, text: txt, hasPron: showPron, pron: showPron ? pron(stressed, pronStyle) : '', ref: BIBEL[sel][i], openBibel: function () { RK_NAV.openOverlay(function () { self.setState({ bibel: null }); }); self.setState({ bibel: { set: sel, dec: i, tab: 0 } }); }, hasMore: sel !== 'luminosa' && !!BIBEL_MORE[sel][i], more: BIBEL_MORE[sel][i] ? 'Weitere Stellen: ' + BIBEL_MORE[sel][i] : '' };
       })
     };
 
@@ -1780,6 +1780,7 @@ class Component extends DCLogic {
       var on = k === sel;
       return {
         name: M[k][lang].name,
+        kurzname: { gaudiosa: ['Freudenreich', 'Gaudiosa'], luminosa: ['Lichtreich', 'Luminosa'], dolorosa: ['Schmerzhaft', 'Dolorosa'], gloriosa: ['Glorreich', 'Gloriosa'] }[k][lang === 'la' ? 1 : 0],
         days: alt ? ALTDAYS[k] : M[k].de.days,
         isToday: k === todayKey,
         pressed: on ? 'true' : 'false',
@@ -1959,7 +1960,7 @@ class Component extends DCLogic {
       reopenIntro: function () { try { window.scrollTo(0, 0); } catch (e) {} self.setState({ introSeen: false, settings: false }); },
       introInstalled: RK_ENV.standalone, introNotInstalled: !RK_ENV.standalone,
       introIOS: RK_ENV.showIOS, introAndroid: RK_ENV.showAndroid, introDesktop: RK_ENV.desktop,
-      introTap: RK_ENV.desktop ? 'anklickst' : 'antippst',
+      introTap: RK_ENV.desktop ? 'klickst du auf „Nächstes Ave“ oder drückst die Leertaste' : 'tippst du auf „Nächstes Ave“',
       introSaveHead: RK_ENV.desktop ? 'Als App speichern' : 'Auf dem Handy speichern',
       introSaveText: RK_ENV.desktop ? 'Du kannst die App am Computer wie ein eigenes Programm speichern und auch auf dein Handy legen. Dann startet sie ohne Browserleisten.' : 'Leg die App auf deinen Home-Bildschirm. Dann startet sie wie eine normale App, ohne Browserleisten.',
       introSaveFrom: RK_ENV.desktop ? 'als App' : 'vom Home-Bildschirm aus',
@@ -2015,9 +2016,7 @@ class Component extends DCLogic {
     var onButton = tag === 'BUTTON' || tag === 'A';
     if (e.key === ' ' && !onButton) {
       e.preventDefault();
-      var ctr = bs.filter(function (b) { return /^Ave gebetet, \d+ von \d+/.test(b.getAttribute('aria-label') || ''); })[0];
-      var mm = ctr && /(\d+) von (\d+)/.exec(ctr.getAttribute('aria-label'));
-      if (mm && +mm[1] < +mm[2]) ctr.click(); else bs[bs.length - 1].click();
+      bs[bs.length - 1].click();
     } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
       e.preventDefault(); bs[bs.length - 1].click();
     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {

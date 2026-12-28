@@ -151,7 +151,7 @@ button{touch-action:manipulation}
   .rk-st-a > section > p { font-size: 16px !important; }
   .rk-d-date { flex-direction: row !important; flex-wrap: wrap; align-items: center; column-gap: 16px !important; row-gap: 4px !important; }
   .rk-d-date > span:first-child { flex-basis: 100%; }
-  .rk-d-today > button { position: sticky; bottom: 16px; z-index: 2; box-shadow: 0 -8px 0 var(--rk-paper, #F8F6F1), 0 20px 0 var(--rk-paper, #F8F6F1); }
+  .rk-d-today > .rk-start { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 16px; margin-bottom: 4px !important; background: var(--rk-paper, #F8F6F1); }
   .rk-st > header { margin-top: calc(20px + env(safe-area-inset-top, 0px)) !important; }
   .rk-d-today > :not(figure) { margin-bottom: 16px !important; }
   .rk-d-today > h1 { margin-top: -12px !important; }
@@ -169,12 +169,20 @@ button{touch-action:manipulation}
   .rk-st-b > * { order: 3; }
   .rk-d-all { gap: 8px !important; }
   .rk-d-all > div { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
-  .rk-d-all > div > button { min-height: 0 !important; padding: 12px 16px !important; }
-  .rk-d-all > div > button > span:first-child > span:first-child { font-size: 18px !important; }
+  .rk-d-all > div > button { min-height: 0 !important; padding: 8px 12px !important; }
+  .rk-d-all > div > button > span:first-child { gap: 0 !important; }
+  .rk-d-all > div > button > span:first-child > span:first-child { font-size: 16px !important; line-height: 1.3 !important; }
   .rk-d-all > div > button > span:first-child > span:last-child { font-size: 12px !important; }
   .rk-d-all > div > button { justify-content: flex-start !important; text-align: left; }
   .rk-d-all > div > button > span:nth-child(2) { display: none !important; }
   [aria-labelledby="kalender-titel"] { padding-left: max(24px, calc((100vw - 800px) / 2)) !important; padding-right: max(24px, calc((100vw - 800px) / 2)) !important; }
+}
+@media (min-width: 1180px) and (orientation: landscape) { .rk-d-all > div { grid-template-columns: repeat(4, auto) !important; } .rk-d-all > div > button { padding: 8px 12px !important; } .rk-d-all > div > button > span:first-child > span { white-space: nowrap; } }
+/* Niedriges Fenster: Erklärzeilen weglassen, damit alle fünf Geheimnisse ohne Scrollen zu sehen sind */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 859px) {
+  .rk-st-a > section > p, .rk-d-satz, .rk-d-all > h2 { display: none !important; }
+  .rk-d-today > ol { gap: 4px !important; }
+  .rk-d-kurz { min-height: 32px; }
 }
 @media (min-width: 1400px) and (orientation: landscape) {
   .rk-st { grid-template-columns: minmax(0, 1fr) minmax(520px, 760px); }
@@ -182,7 +190,7 @@ button{touch-action:manipulation}
 @media (hover: hover) and (pointer: fine) {
   .rk-st button, .rk-st a, .rk-gb button, .rk-zw button { transition: opacity 120ms ease, filter 120ms ease; }
   .rk-st button:hover, .rk-st a:hover, .rk-gb button:hover, .rk-zw button:hover { opacity: 0.82; }
-  .rk-d-today > button:hover { opacity: 1 !important; filter: brightness(1.12); }
+  .rk-start button:hover { opacity: 1 !important; filter: brightness(1.12); }
 }
 </style>
 <style>
@@ -198,6 +206,11 @@ button{touch-action:manipulation}
 [aria-labelledby="einstellungen-titel"], [aria-labelledby="intro-titel"], [aria-labelledby="bibel-titel"] > section { box-shadow: 0 0 0 1px var(--rk-rule); }
 :focus-visible { outline: 2px solid var(--rk-ink, #1D1B18) !important; outline-offset: 2px; }
 [role="dialog"][aria-modal="true"]:focus-visible, .rk-gb:focus-visible, .rk-zw:focus-visible { outline: none !important; }
+@media not all and (min-width: 1024px) and (orientation: landscape) {
+  .rk-start { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; align-items: center; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--rk-paper); border-top: 1px solid var(--rk-rule); }
+  .rk-start button { width: 100%; max-width: 440px; }
+  .rk-st { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+}
 @media (max-width: 359px) { [aria-label="Modus"] button { font-size: 14px !important; } }
 </style>
 <div class="rk-st-a">
@@ -241,7 +254,7 @@ button{touch-action:manipulation}
 <sc-for list="{{mysteries}}" as="m" hint-placeholder-count="4">
 <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: {{c.card}}; border: 1px solid {{m.borderColor}}; box-shadow: {{m.ring}}; border-radius: 10px; color: {{c.ink}}; font-family: inherit; cursor: pointer">
 <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
-<span style="font-size: 21px; font-weight: 500; line-height: 1.2">{{m.name}}</span>
+<span style="font-size: 21px; font-weight: 500; line-height: 1.2">{{m.kurzname}}</span>
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; color: {{c.muted}}">{{m.days}}</span>
 </span>
 <sc-if value="{{m.isToday}}" hint-placeholder-val="{{ false }}">
@@ -260,6 +273,15 @@ button{touch-action:manipulation}
 <h1 id="geheimnis-titel" style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 500"><span style="color: {{c.accentText}}; font-size: 46px; font-weight: 600; line-height: 0.9">{{hero.initial}}</span>{{hero.rest}}</h1>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{hero.decades}}" as="d" hint-placeholder-count="5">
+<sc-if value="{{d.kurz}}" hint-placeholder-val="{{ false }}">
+<li class="rk-d-kurz" style="display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline">
+<span style="color: {{c.accentText}}; font-weight: 600; font-size: 16px">{{d.num}}</span>
+<span style="font-size: 18px; line-height: 1.3; font-weight: 500">{{d.titel}}</span>
+<button type="button" onClick="{{d.openBibel}}" aria-label="Bibeltext lesen: {{d.ref}}" style="min-height: 32px; padding: 0; border: 0; background: transparent; color: {{c.accentText}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{d.ref}}</button>
+<span class="rk-d-satz" style="grid-column: 2 / 4; font-size: 16px; line-height: 1.35; color: {{c.muted}}">{{d.satz}}</span>
+</li>
+</sc-if>
+<sc-if value="{{d.lang}}" hint-placeholder-val="{{ true }}">
 <li style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 19px; line-height: 1.35">
 <span style="color: {{c.accentText}}; font-weight: 600; font-size: 16px; letter-spacing: 0.04em">{{d.num}}</span>
 <span style="display: flex; flex-direction: column; gap: 2px">
@@ -273,6 +295,7 @@ button{touch-action:manipulation}
 </sc-if>
 </span>
 </li>
+</sc-if>
 </sc-for>
 </ol>
 <sc-if value="{{hasSetNote}}" hint-placeholder-val="{{ false }}">
@@ -281,7 +304,9 @@ button{touch-action:manipulation}
 <sc-if value="{{isBeginner}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; padding-top: 16px; border-top: 1px solid {{c.rule2}}; font-size: 17px; line-height: 1.45; color: {{c.muted}}">{{t.decadeHelp}}</p>
 </sc-if>
+<div class="rk-start" style="display: flex; flex-direction: column">
 <button type="button" onClick="{{openPrayer}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer">{{startLabel}}</button>
+</div>
 <sc-if value="{{hasResume}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: -4px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{c.muted}}; min-width: 0">Weiter bei: {{resumeWhere}}</span>
@@ -567,7 +592,7 @@ button{touch-action:manipulation}
 
 <div style="display: flex; flex-direction: column; gap: 12px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.accentText}}">Perlenzähler</span>
-<p style="font-size: 18px; line-height: 1.45; margin: 0">Beim Ave Maria zeigt die App zehn Perlen, die du nach jedem Ave {{introTap}}. Wenn dich das stört oder du lieber mit deinem eigenen Rosenkranz zählst, schalte den Zähler in den Einstellungen unter „Perlenzähler“ aus.</p>
+<p style="font-size: 18px; line-height: 1.45; margin: 0">Beim Ave Maria zeigen zehn Perlen, wo du bist. Nach jedem Ave {{introTap}}. Wenn dich das stört oder du lieber mit deinem eigenen Rosenkranz zählst, schalte den Zähler in den Einstellungen unter „Perlenzähler“ aus.</p>
 </div>
 
 <sc-if value="{{introNotInstalled}}">
@@ -697,6 +722,20 @@ button{touch-action:manipulation}
   .rk-kranz ~ .rk-gb-body { padding-top: 12px !important; }
   .rk-kranz ~ .rk-gb-body .rk-gb-titel { display: none !important; }
 }
+/* Im Browser am Handy bleibt weniger Höhe: Rosenkranz noch kleiner, auf sehr niedrigen Bildschirmen ganz weg,
+   damit das ganze Ave zu sehen ist (nur bei der Einstellung Automatisch) */
+@media (max-width: 599px) and (max-height: 739px) {
+  .rk-kranz-auto { padding: 8px 20px !important; }
+  .rk-kranz-auto .rk-kranz-box { height: 84px !important; }
+  .rk-kranz-auto .rk-kranz-txt { gap: 0 !important; }
+  .rk-kranz-auto ~ .rk-gb-body { padding-top: 8px !important; padding-bottom: 12px !important; }
+}
+@media (max-width: 599px) and (max-height: 649px) {
+  .rk-kranz-auto { display: none !important; }
+  .rk-kranz-auto ~ .rk-gb-body .rk-gb-titel { display: flex !important; }
+  .rk-kranz-ave ~ .rk-gb-body .rk-gb-myst { display: none !important; }
+  .rk-kranz-auto ~ .rk-gb-body { gap: 4px !important; }
+}
 /* Tablets (nur Web-App, Klassen setzt build.py): ganze Bildschirmbreite, Inhalt mittig */
 @media (min-width: 600px) {
   .rk-gb { width: 100vw !important; }
@@ -760,7 +799,7 @@ button{touch-action:manipulation}
 </figure>
 </sc-if>
 <sc-if value="{{hasKranz}}" hint-placeholder-val="{{ false }}">
-<figure class="rk-gb-fig rk-kranz" style="margin: 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 16px 8px; background: {{c.rule2}}">
+<figure class="{{kranzCls}}" style="margin: 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 16px 8px; background: {{c.rule2}}">
 <div class="rk-kranz-box" role="img" aria-label="Rosenkranz: {{kranzCaption}}" style="position: relative; height: clamp(210px, 34vh, 340px); aspect-ratio: 100 / 140; max-width: 100%">
 <svg aria-hidden="true" viewBox="0 0 100 140" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible">
 <circle cx="50" cy="50" r="40" fill="none" stroke="{{kranzString}}" stroke-opacity="0.55" stroke-width="0.5"></circle>
@@ -791,7 +830,7 @@ button{touch-action:manipulation}
 <div class="rk-gb-titel" style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{c.accentText}}">{{kicker}}</span>
 <sc-if value="{{hasMystLine}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: {{mystSize}}; line-height: 1.3; font-style: italic">{{mystLine}}</span>
+<span class="rk-gb-myst" style="font-size: {{mystSize}}; line-height: 1.3; font-style: italic">{{mystLine}}</span>
 </sc-if>
 <sc-if value="{{hasMystPron}}" hint-placeholder-val="{{ false }}">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; line-height: 1.35; color: {{c.muted}}">{{mystPron}}</span>
@@ -823,7 +862,7 @@ button{touch-action:manipulation}
 </sc-if>
 <sc-if value="{{l.isText}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: {{lineSize}}; line-height: 1.35; color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}}</span>
+<span style="display: block; padding-left: 20px; text-indent: -20px; font-size: {{lineSize}}; line-height: 1.35; color: {{l.color}}; font-weight: {{l.weight}}">{{l.text}}</span>
 <sc-if value="{{l.hasPron}}" hint-placeholder-val="{{ false }}">
 <span style="font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: {{c.muted}}">{{l.pron}}</span>
 </sc-if>
@@ -863,24 +902,19 @@ button{touch-action:manipulation}
 
 <footer class="rk-gb-foot" style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 20px; border-top: 1px solid {{c.rule}}; background: {{c.paper}}">
 <sc-if value="{{isCounter}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px">
-<button type="button" onClick="{{dec}}" aria-label="Ein Ave zurückzählen" style="height: 68px; border: 1px solid {{c.rule}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 22px; cursor: pointer">−</button>
-<button type="button" onClick="{{inc}}" aria-label="{{beadLabel}}" style="height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid {{c.accentText}}; border-radius: 8px; background: {{counterBg}}; color: {{c.accentText}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">
-<span>{{counterLabel}}</span>
-<span aria-hidden="true" style="display: flex; gap: 8px">
+<div class="rk-gb-zahl" role="img" aria-label="{{beadLabel}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; padding: 0 4px">
+<span style="flex: 1 1 auto; max-width: 280px; display: flex; align-items: center; justify-content: space-between">
 <sc-for list="{{beads}}" as="b" hint-placeholder-count="10">
-<span style="width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid {{c.accentText}}; background: {{b.fill}}"></span>
+<span style="flex: none; width: {{b.w}}; height: {{b.w}}; border-radius: 50%; box-sizing: border-box; border: {{b.border}}; background: {{b.fill}}"></span>
 </sc-for>
 </span>
-</button>
-</div>
+<span style="flex: none; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-variant-numeric: tabular-nums; color: {{c.ink}}">{{countText}}</span>
 </div>
 </sc-if>
 <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px">
 <button type="button" onClick="{{prev}}" style="height: 52px; border: 1px solid {{c.ink}}; border-radius: 8px; background: {{c.card}}; color: {{c.ink}}; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; opacity: {{prevOpacity}}">Zurück</button>
 <sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{next}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
+<button type="button" onClick="{{next}}" aria-label="{{nextAria}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
 </sc-if>
 <sc-if value="{{lastClose}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{close}}" style="height: 52px; border: 0; border-radius: 8px; background: {{c.accentFill}}; color: #FFFFFF; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Amen · Beenden</button>
