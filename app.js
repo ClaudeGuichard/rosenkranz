@@ -1,3 +1,13 @@
+window.RK_HD = (function () {
+  try { return window.matchMedia('(min-width: 1024px)').matches && !(navigator.connection && navigator.connection.saveData); } catch (e) { return false; }
+})();
+window.RK_HDSET = {"freud-1-a": 1, "freud-1-b": 1, "freud-1-c": 1, "freud-2-a": 1, "freud-2-b": 1, "freud-2-c": 1, "freud-3-a": 1, "freud-3-b": 1, "freud-3-c": 1, "freud-4-a": 1, "freud-4-b2": 1, "freud-4-c": 1, "freud-5-b": 1, "freud-5-c": 1, "glor-1-a": 1, "glor-1-b": 1, "glor-1-c": 1, "glor-2-b": 1, "glor-2-c": 1, "glor-3-b": 1, "glor-3-c": 1, "glor-4-a": 1, "glor-4-b": 1, "glor-4-c": 1, "glor-5-a": 1, "glor-5-b": 1, "glor-5-c": 1, "licht-1-a": 1, "licht-1-b": 1, "licht-2-a": 1, "licht-2-c": 1, "licht-3-a": 1, "licht-3-b": 1, "licht-3-c": 1, "licht-4-a": 1, "licht-4-b": 1, "licht-4-c": 1, "licht-5-a": 1, "licht-5-b": 1, "licht-5-c": 1, "schmerz-1-a": 1, "schmerz-1-b": 1, "schmerz-1-c": 1, "schmerz-2-a": 1, "schmerz-2-b": 1, "schmerz-2-c": 1, "schmerz-3-a": 1, "schmerz-3-b": 1, "schmerz-3-c": 1, "schmerz-4-a": 1, "schmerz-4-b": 1, "schmerz-4-c": 1, "schmerz-5-a": 1, "schmerz-5-b": 1, "schmerz-5-c": 1};
+window.RK_IMG = function (n) { return (RK_HD && RK_HDSET[n] ? 'img/hd/' : 'img/') + n + '.jpg'; };
+// Große Fassung nicht erreichbar (offline, noch nicht gespeichert): kleine nehmen
+document.addEventListener('error', function (e) {
+  var t = e.target;
+  if (t && t.tagName === 'IMG' && /\/img\/hd\//.test(t.src)) t.src = t.src.replace('/img/hd/', '/img/');
+}, true);
 // Kleine Laufzeit, die die Entwurfsdateien (.dc.html) ohne Editor darstellt
 (function () {
   var REG = {};          // name -> { tpl: DocumentFragment, cls: Component }
@@ -363,7 +373,7 @@ function buildSteps(myst, mode, opt) {
   for (var d = 0; d < 5; d++) {
     S.push({ part: 'dec', dec: d, key: 'ansage', de: 'Geheimnis', la: 'Mysterium', hint: 'Bevor du betest: Lies die Bibelstelle oder betrachte das Bild in Ruhe. Beim Beten der Ave gehst du dann mit diesem Geheimnis im Herzen weiter.' });
     S.push({ part: 'dec', dec: d, key: 'pater', de: 'Vaterunser', la: 'Pater Noster', hint: 'An der großen Perle.' });
-    S.push({ part: 'dec', dec: d, key: 'ave', de: 'Ave Maria', la: 'Ave Maria', hint: 'Zehnmal an den kleinen Perlen. Nach „Jesus“ fügst du das Geheimnis ein. Tippe nach jedem Ave auf den Zähler.', beads: 10 });
+    S.push({ part: 'dec', dec: d, key: 'ave', de: 'Ave Maria', la: 'Ave Maria', hint: 'Zehnmal an den kleinen Perlen. Nach „Jesus“ fügst du das Geheimnis ein.\nTippe nach jedem Ave auf den Zähler.', beads: 10 });
     S.push({ part: 'dec', dec: d, key: 'gloria', de: 'Ehre sei dem Vater', la: 'Gloria Patri', hint: 'Nach dem zehnten Ave.' });
     S.push({ part: 'dec', dec: d, key: 'fatima', de: 'Fatima-Gebet', la: 'Domine Iesu', hint: 'Das Gebet, um das Maria in Fatima gebeten hat.' });
   }
@@ -373,26 +383,26 @@ function buildSteps(myst, mode, opt) {
   return S.filter(function (s) { return !(s.key === 'fatima' && !opt.fatima) && !(s.key === 'salve' && !opt.salve) && !(s.key === 'michael' && !opt.michael); });
 }
 var IMG = {
-"freud-1-a":'img/freud-1-a.jpg',"freud-1-b":'img/freud-1-b.jpg',"freud-1-c":'img/freud-1-c.jpg',
-"freud-2-a":'img/freud-2-a.jpg',"freud-2-b":'img/freud-2-b.jpg',"freud-2-c":'img/freud-2-c.jpg',
-"freud-3-a":'img/freud-3-a.jpg',"freud-3-b":'img/freud-3-b.jpg',"freud-3-c":'img/freud-3-c.jpg',
-"freud-4-a":'img/freud-4-a.jpg',"freud-4-b":'img/freud-4-b2.jpg',"freud-4-c":'img/freud-4-c.jpg',
-"freud-5-a":'img/freud-5-a.jpg',"freud-5-b":'img/freud-5-b.jpg',"freud-5-c":'img/freud-5-c.jpg',
-"licht-1-a":'img/licht-1-a.jpg',"licht-1-b":'img/licht-1-b.jpg',"licht-1-c":'img/licht-1-c.jpg',
-"licht-2-a":'img/licht-2-a.jpg',"licht-2-b":'img/licht-2-b.jpg',"licht-2-c":'img/licht-2-c.jpg',
-"licht-3-a":'img/licht-3-a.jpg',"licht-3-b":'img/licht-3-b.jpg',"licht-3-c":'img/licht-3-c.jpg',
-"licht-4-a":'img/licht-4-a.jpg',"licht-4-b":'img/licht-4-b.jpg',"licht-4-c":'img/licht-4-c.jpg',
-"licht-5-a":'img/licht-5-a.jpg',"licht-5-b":'img/licht-5-b.jpg',"licht-5-c":'img/licht-5-c.jpg',
-"schmerz-1-a":'img/schmerz-1-a.jpg',"schmerz-1-b":'img/schmerz-1-b.jpg',"schmerz-1-c":'img/schmerz-1-c.jpg',
-"schmerz-2-a":'img/schmerz-2-a.jpg',"schmerz-2-b":'img/schmerz-2-b.jpg',"schmerz-2-c":'img/schmerz-2-c.jpg',
-"schmerz-3-a":'img/schmerz-3-a.jpg',"schmerz-3-b":'img/schmerz-3-b.jpg',"schmerz-3-c":'img/schmerz-3-c.jpg',
-"schmerz-4-a":'img/schmerz-4-a.jpg',"schmerz-4-b":'img/schmerz-4-b.jpg',"schmerz-4-c":'img/schmerz-4-c.jpg',
-"schmerz-5-a":'img/schmerz-5-a.jpg',"schmerz-5-b":'img/schmerz-5-b.jpg',"schmerz-5-c":'img/schmerz-5-c.jpg',
-"glor-1-a":'img/glor-1-a.jpg',"glor-1-b":'img/glor-1-b.jpg',"glor-1-c":'img/glor-1-c.jpg',
-"glor-2-a":'img/glor-2-a.jpg',"glor-2-b":'img/glor-2-b.jpg',"glor-2-c":'img/glor-2-c.jpg',
-"glor-3-a":'img/glor-3-a.jpg',"glor-3-b":'img/glor-3-b.jpg',"glor-3-c":'img/glor-3-c.jpg',
-"glor-4-a":'img/glor-4-a.jpg',"glor-4-b":'img/glor-4-b.jpg',"glor-4-c":'img/glor-4-c.jpg',
-"glor-5-a":'img/glor-5-a.jpg',"glor-5-b":'img/glor-5-b.jpg',"glor-5-c":'img/glor-5-c.jpg'
+"freud-1-a":RK_IMG('freud-1-a'),"freud-1-b":RK_IMG('freud-1-b'),"freud-1-c":RK_IMG('freud-1-c'),
+"freud-2-a":RK_IMG('freud-2-a'),"freud-2-b":RK_IMG('freud-2-b'),"freud-2-c":RK_IMG('freud-2-c'),
+"freud-3-a":RK_IMG('freud-3-a'),"freud-3-b":RK_IMG('freud-3-b'),"freud-3-c":RK_IMG('freud-3-c'),
+"freud-4-a":RK_IMG('freud-4-a'),"freud-4-b":RK_IMG('freud-4-b2'),"freud-4-c":RK_IMG('freud-4-c'),
+"freud-5-a":RK_IMG('freud-5-a'),"freud-5-b":RK_IMG('freud-5-b'),"freud-5-c":RK_IMG('freud-5-c'),
+"licht-1-a":RK_IMG('licht-1-a'),"licht-1-b":RK_IMG('licht-1-b'),"licht-1-c":RK_IMG('licht-1-c'),
+"licht-2-a":RK_IMG('licht-2-a'),"licht-2-b":RK_IMG('licht-2-b'),"licht-2-c":RK_IMG('licht-2-c'),
+"licht-3-a":RK_IMG('licht-3-a'),"licht-3-b":RK_IMG('licht-3-b'),"licht-3-c":RK_IMG('licht-3-c'),
+"licht-4-a":RK_IMG('licht-4-a'),"licht-4-b":RK_IMG('licht-4-b'),"licht-4-c":RK_IMG('licht-4-c'),
+"licht-5-a":RK_IMG('licht-5-a'),"licht-5-b":RK_IMG('licht-5-b'),"licht-5-c":RK_IMG('licht-5-c'),
+"schmerz-1-a":RK_IMG('schmerz-1-a'),"schmerz-1-b":RK_IMG('schmerz-1-b'),"schmerz-1-c":RK_IMG('schmerz-1-c'),
+"schmerz-2-a":RK_IMG('schmerz-2-a'),"schmerz-2-b":RK_IMG('schmerz-2-b'),"schmerz-2-c":RK_IMG('schmerz-2-c'),
+"schmerz-3-a":RK_IMG('schmerz-3-a'),"schmerz-3-b":RK_IMG('schmerz-3-b'),"schmerz-3-c":RK_IMG('schmerz-3-c'),
+"schmerz-4-a":RK_IMG('schmerz-4-a'),"schmerz-4-b":RK_IMG('schmerz-4-b'),"schmerz-4-c":RK_IMG('schmerz-4-c'),
+"schmerz-5-a":RK_IMG('schmerz-5-a'),"schmerz-5-b":RK_IMG('schmerz-5-b'),"schmerz-5-c":RK_IMG('schmerz-5-c'),
+"glor-1-a":RK_IMG('glor-1-a'),"glor-1-b":RK_IMG('glor-1-b'),"glor-1-c":RK_IMG('glor-1-c'),
+"glor-2-a":RK_IMG('glor-2-a'),"glor-2-b":RK_IMG('glor-2-b'),"glor-2-c":RK_IMG('glor-2-c'),
+"glor-3-a":RK_IMG('glor-3-a'),"glor-3-b":RK_IMG('glor-3-b'),"glor-3-c":RK_IMG('glor-3-c'),
+"glor-4-a":RK_IMG('glor-4-a'),"glor-4-b":RK_IMG('glor-4-b'),"glor-4-c":RK_IMG('glor-4-c'),
+"glor-5-a":RK_IMG('glor-5-a'),"glor-5-b":RK_IMG('glor-5-b'),"glor-5-c":RK_IMG('glor-5-c')
 };
 var CREDIT = {
 "freud-1-a":["Fra Angelico","Verkündigung, Prado, Madrid"],"freud-1-b":["Leonardo da Vinci","Verkündigung, Uffizien, Florenz"],"freud-1-c":["Henry Ossawa Tanner","Die Verkündigung, Philadelphia Museum of Art"],
@@ -747,7 +757,7 @@ class Component extends DCLogic {
       textJustify: S.hideText ? 'flex-start' : 'flex-end',
       hasHint: beginner && !!s.hint,
       hint: (function () {
-        var h = perlenOn ? s.hint : s.hint.replace(' Tippe nach jedem Ave auf den Zähler.', '');
+        var h = perlenOn ? s.hint : s.hint.replace('\nTippe nach jedem Ave auf den Zähler.', '');
         if (window.RK_ENV && RK_ENV.desktop) h = h.replace('Tippe nach jedem Ave auf den Zähler.', 'Klicke nach jedem Ave auf den Zähler oder drücke die Leertaste.');
         if (la && !laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Auf Latein wird das Geheimnis meist vor dem Gesätz angesagt. Manche fügen es auch nach „Iesus“ ein, das lässt sich in den Einstellungen einschalten.');
         else if (laIns) h = h.replace(' Nach „Jesus“ fügst du das Geheimnis ein.', ' Nach „Iesus“ fügst du das Geheimnis ein.');
@@ -1608,6 +1618,22 @@ class Component extends DCLogic {
       return o;
     }
     function dayInfo(m, d) { return withIcon(dayInfoRaw(m, d)); }
+    // Überschrift der Tageskarte passend zu Zahl und Geschlecht; ohne Heiligen „Heute im Kirchenjahr“
+    var FEM = /^(Agatha|Agnes|Angela|Anna|Apollonia|Barbara|Bibiana|Birgitta|Christina|Cäcilia|Dorothea|Elisabeth|Emerentiana|Faustyna|Felizitas|Franziska|Gertrud|Hedwig|Hemma|Hildegard|Johanna|Josefine|Juliana|Katharina|Klara|Lioba|Luzia|Margareta|Maria|Marta|Martina|Mathilde|Monika|Odilia|Perpetua|Petronilla|Priska|Pudentiana|Rita|Rosa|Sabina|Scholastika|Teresa|Teresia|Thekla|Theresia|Walburga)$/;
+    var PERSON = /^(Hl\.|Sel\.|Hll\.)\s/;
+    var GROUP = /^(Hll\.|Unschuldige Kinder|Die ersten Heiligen Märtyrer|Heilige Schutzengel)|\sund\s(Hl\.|Sel\.|Gefährt)|,\s*(Hl\.|Sel\.)\s/;
+    function saintHeadingFor(info) {
+      var nm = String(info.name || ''), oth = String(info.others || '');
+      var person = PERSON.test(nm) || /^(Unschuldige Kinder|Die ersten Heiligen Märtyrer|Heilige Schutzengel)/.test(nm);
+      var othSaints = /(^|,\s*)(Hl\.|Sel\.|Hll\.)\s/.test(oth);
+      if (person && (GROUP.test(nm) || othSaints)) return 'Heilige des Tages';
+      if (person) {
+        var first = (nm.match(/^(?:Hl\.|Sel\.)\s+([^\s,]+)/) || [])[1] || '';
+        var fem = FEM.test(first), sel = /^Sel\./.test(nm);
+        return sel ? (fem ? 'Selige des Tages' : 'Seliger des Tages') : (fem ? 'Heilige des Tages' : 'Heiliger des Tages');
+      }
+      return 'Heute im Kirchenjahr';
+    }
     function dayInfoRaw(m, d) {
       var key = pad(m + 1) + '-' + pad(d);
       if (cal62) {
@@ -1786,10 +1812,10 @@ class Component extends DCLogic {
 
     // Titelbild: erstes Geheimnis der gewählten Reihe, Variante wechselt täglich
     var HERO = {
-      gaudiosa: [['img/freud-1-a.jpg', 'Fra Angelico, Verkündigung'], ['img/freud-1-b.jpg', 'Leonardo da Vinci, Verkündigung'], ['img/freud-1-c.jpg', 'Henry Ossawa Tanner, Die Verkündigung']],
-      luminosa: [['img/licht-1-a.jpg', 'Piero della Francesca, Taufe Christi'], ['img/licht-1-b.jpg', 'Verrocchio und Leonardo, Taufe Christi'], ['img/licht-1-c.jpg', 'Gerard David, Taufe Christi']],
-      dolorosa: [['img/schmerz-1-a.jpg', 'Andrea Mantegna, Christus am Ölberg'], ['img/schmerz-1-b.jpg', 'Giovanni Bellini, Christus am Ölberg'], ['img/schmerz-1-c.jpg', 'El Greco, Christus am Ölberg']],
-      gloriosa: [['img/glor-1-a.jpg', 'Piero della Francesca, Auferstehung'], ['img/glor-1-b.jpg', 'Matthias Grünewald, Auferstehung'], ['img/glor-1-c.jpg', 'Fra Angelico, Noli me tangere']]
+      gaudiosa: [[RK_IMG('freud-1-a'), 'Fra Angelico, Verkündigung'], [RK_IMG('freud-1-b'), 'Leonardo da Vinci, Verkündigung'], [RK_IMG('freud-1-c'), 'Henry Ossawa Tanner, Die Verkündigung']],
+      luminosa: [[RK_IMG('licht-1-a'), 'Piero della Francesca, Taufe Christi'], [RK_IMG('licht-1-b'), 'Verrocchio und Leonardo, Taufe Christi'], [RK_IMG('licht-1-c'), 'Gerard David, Taufe Christi']],
+      dolorosa: [[RK_IMG('schmerz-1-a'), 'Andrea Mantegna, Christus am Ölberg'], [RK_IMG('schmerz-1-b'), 'Giovanni Bellini, Christus am Ölberg'], [RK_IMG('schmerz-1-c'), 'El Greco, Christus am Ölberg']],
+      gloriosa: [[RK_IMG('glor-1-a'), 'Piero della Francesca, Auferstehung'], [RK_IMG('glor-1-b'), 'Matthias Grünewald, Auferstehung'], [RK_IMG('glor-1-c'), 'Fra Angelico, Noli me tangere']]
     };
     var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
     var hv = HERO[sel][doy % 3];
@@ -1797,10 +1823,10 @@ class Component extends DCLogic {
     var menue = (this.props.aufbau ?? 'ausfuehrlich') === 'menue';
     // Menü-Startseite: je Rosenkranz das schönste Bild, passend zu den Geheimnissen des Tages
     var MENU_IMG = {
-      gaudiosa: ['img/freud-1-a.jpg', 'Fra Angelico, Verkündigung'],
-      luminosa: ['img/licht-1-a.jpg', 'Piero della Francesca, Taufe Christi'],
-      dolorosa: ['img/schmerz-4-a.jpg', 'El Greco, Christus trägt das Kreuz'],
-      gloriosa: ['img/glor-1-b.jpg', 'Matthias Grünewald, Auferstehung (Isenheimer Altar)']
+      gaudiosa: [RK_IMG('freud-1-a'), 'Fra Angelico, Verkündigung'],
+      luminosa: [RK_IMG('licht-1-a'), 'Piero della Francesca, Taufe Christi'],
+      dolorosa: [RK_IMG('schmerz-4-a'), 'El Greco, Christus trägt das Kreuz'],
+      gloriosa: [RK_IMG('glor-1-b'), 'Matthias Grünewald, Auferstehung (Isenheimer Altar)']
     };
     var mi = MENU_IMG[todayKey] || MENU_IMG.gaudiosa;
     var view = S.view || (this.props.menueansicht ?? 'start');
@@ -1870,7 +1896,7 @@ class Component extends DCLogic {
       menu: menuItems,
       bb: bibelBlatt(self, S, c),
       menuImg: { src: mi[0], alt: mi[1] },
-      saintHeading: menue ? 'Heute' : t.saintHeading,
+      saintHeading: menue ? 'Heute' : saintHeadingFor(dayInfoRaw(now.getMonth(), now.getDate())),
       settingsOpen: !!S.settings,
       openSettings: function () { RK_NAV.openOverlay(function () { self.setState({ settings: false }); }); self.setState({ settings: true }); },
       closeSettings: function () { RK_NAV.closeOverlay(); self.setState({ settings: false }); },
